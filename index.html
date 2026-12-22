@@ -1352,12 +1352,12 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
 <div class="mask" id="mask">
   <div class="sheet">
     <div id="codeStep" class="code-step">
-      <h3>先输入今日兑换码</h3>
-      <div class="ss">每个兑换码自发出起 24 小时内有效，请填入自动发货里收到的兑换码：</div>
+      <h3>先输入兑换码</h3>
+      <div class="ss">兑换码请在购买后 24 小时内输入使用（如提示失效，请回自动发货查看最新码）：</div>
       <input class="code-input" id="codeInput" maxlength="24" placeholder="ZJL-XXXXX-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="code-msg" id="codeMsg"></div>
       <button class="btn block" id="btnVerify">验证并继续</button>
-      <div class="code-tip">不区分大小写，横杠可省略；超过有效期需换新码。</div>
+      <div class="code-tip">不区分大小写，横杠可省略；失效请回自动发货看最新码，或私信主理人。</div>
       <button class="close" id="btnCodeClose">再看看介绍</button>
     </div>
     <div id="modeStep" style="display:none">
@@ -2445,7 +2445,7 @@ function sha256Hex(ascii){
 const GATE_SECRET = "545ba4f507f98da7f69abb5ad2db17dc";
 const GATE_ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const GATE_ACCESS_KEY = "zjl_mirror_access_v2";
-const GATE_TTL_MIN = 24*60 + 120; // 24 小时有效 + 2 小时缓冲，避免换码稍晚出现空档
+const GATE_TTL_MIN = 50*60; // 旧码后台保留 50 小时：每天换一次码，保证换码前下单的买家仍至少有 24 小时可用
 function gateEncodeTs(min){
   let s = "";
   for(let i=4;i>=0;i--){ s += GATE_ALPHA[Math.floor(min / Math.pow(32,i)) % 32]; }
@@ -2484,7 +2484,7 @@ function gateCheck(v){
   if(ts === null) return {ok:false, msg:"兑换码里有不认识的字符，请核对后再试。"};
   const nowMin = Math.floor(Date.now()/60000);
   if(ts > nowMin + 10) return {ok:false, msg:"兑换码还没生效，请检查手机时间或联系主理人。"};
-  if(nowMin - ts > GATE_TTL_MIN) return {ok:false, msg:"这个兑换码已超过 24 小时有效期，请使用最新兑换码。"};
+  if(nowMin - ts > GATE_TTL_MIN) return {ok:false, msg:"这个兑换码已失效，请回自动发货查看最新兑换码，或私信主理人换新码。"};
   if(gateSig(tsCode) !== sig) return {ok:false, msg:"兑换码不对，请核对是否输入完整。"};
   return {ok:true};
 }function gateUnlocked(){
