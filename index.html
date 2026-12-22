@@ -1353,11 +1353,11 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
   <div class="sheet">
     <div id="codeStep" class="code-step">
       <h3>先输入兑换码</h3>
-      <div class="ss">兑换码请在购买后 24 小时内输入使用（失效请回订单或店铺聊天窗口看最新码）：</div>
+      <div class="ss">兑换码请在购买后 24 小时内输入使用，逾期失效需重新购买：</div>
       <input class="code-input" id="codeInput" maxlength="24" placeholder="ZJL-XXXXX-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="code-msg" id="codeMsg"></div>
       <button class="btn block" id="btnVerify">验证并继续</button>
-      <div class="code-tip">不区分大小写，横杠可省略；失效请回订单或聊天窗口查看最新自动发货消息，或私信客服。</div>
+      <div class="code-tip">不区分大小写，横杠可省略；请在购买后 24 小时内使用，逾期失效。</div>
       <button class="close" id="btnCodeClose">再看看介绍</button>
     </div>
     <div id="modeStep" style="display:none">
@@ -2484,7 +2484,7 @@ function gateCheck(v){
   if(ts === null) return {ok:false, msg:"兑换码里有不认识的字符，请核对后再试。"};
   const nowMin = Math.floor(Date.now()/60000);
   if(ts > nowMin + 10) return {ok:false, msg:"兑换码还没生效，请检查手机时间或联系客服。"};
-  if(nowMin - ts > GATE_TTL_MIN) return {ok:false, msg:"这个兑换码已失效，请回到购买订单或和店铺的聊天窗口查看最新自动发货消息；找不到就直接私信客服换新码。"};
+  if(nowMin - ts > GATE_TTL_MIN) return {ok:false, msg:"这个兑换码已失效，请在购买后 24 小时内使用，逾期需重新购买；如有疑问请联系客服。"};
   if(gateSig(tsCode) !== sig) return {ok:false, msg:"兑换码不对，请核对是否输入完整。"};
   return {ok:true};
 }function gateUnlocked(){
