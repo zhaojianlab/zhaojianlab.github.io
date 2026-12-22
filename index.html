@@ -1353,11 +1353,11 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
   <div class="sheet">
     <div id="codeStep" class="code-step">
       <h3>先输入今日兑换码</h3>
-      <div class="ss">每天 0 点自动更新；请填入购买当天对应的兑换码：</div>
-      <input class="code-input" id="codeInput" maxlength="20" placeholder="ZJL-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="ss">每个兑换码自发出起 24 小时内有效，请填入自动发货里收到的兑换码：</div>
+      <input class="code-input" id="codeInput" maxlength="24" placeholder="ZJL-XXXXX-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="code-msg" id="codeMsg"></div>
       <button class="btn block" id="btnVerify">验证并继续</button>
-      <div class="code-tip">不区分大小写，横杠可省略。兑换码仅供当天使用。</div>
+      <div class="code-tip">不区分大小写，横杠可省略；超过有效期需换新码。</div>
       <button class="close" id="btnCodeClose">再看看介绍</button>
     </div>
     <div id="modeStep" style="display:none">
@@ -2442,67 +2442,52 @@ function sha256Hex(ascii){
   }
   return h.map(x=>x.toString(16).padStart(8,"0")).join("");
 }
-const GATE_SALT = "ZHAOJIAN-LAB-MIRROR-2026-V1";
-const GATE_HASHES = {
-  '2026-12-22': '92e5e0d7e4a88d66f3999996c21d52b78d53f12c6e00d3ab1960dc9902ec7820',
-  '2026-12-23': 'ab9bd9e13ddbb36a4fc67f6d1c6b3e870ce46179e6c1c4dd109c664460d65979',
-  '2026-12-24': 'eaa54384ed8b73f1b0bfb06d04e2732efbcf4ad6a13551e49e66d09b4f86a381',
-  '2026-12-25': 'f0c21a17a51cd79cb0303679ab8038568a2181d9b06d17700f4f050a2a5148de',
-  '2026-12-26': 'e67feeee46fbf5047105c83aa5dedce49c57d6dc9c9e3c60d10053c20625fc3a',
-  '2026-12-27': '785d01a8321777a03dd9b52711b3be907b5a89900e0300aeaffb691590b9ca08',
-  '2026-12-28': '6c439f295e277c9c7f3119fd665e3352c9b632f95f4e663c397a473c0dab9122',
-  '2026-12-29': 'cfdcb35e90971549f891963c27369f570108451c8e81c4ec7b108a5810c7f7d5',
-  '2026-12-30': 'f96d54428f9228e0bbcf1dad362fbbcdef1d6ceae1cb99d1db2b275da6813751',
-  '2026-12-31': '84bcc927071889889a1e907b1de733ffab5cf5a42ab992bd3ff54782d4439eb0',
-  '2027-01-01': 'b032626d84c295d87d80261e1d10b28a4958d35664154352146969c67e4b773d',
-  '2027-01-02': 'c3e820a62ada5f3e34105f9f47ae686a1a2c71da7eb1a5588488fdd7d8e84986',
-  '2027-01-03': 'b0e0a097ad949e8d0e15facdb2275665aa82762e5c2cbe56b8e2df7461fc821e',
-  '2027-01-04': 'ef8b5dec2ba4cdb3e0714fc17580d814ed3dd17cdb3125f3f2592cf084257f40',
-  '2027-01-05': '5c0c5d5e8d28d3724b81353d9472ac1fb6560ea8525d3a357401c5a072b0be85',
-  '2027-01-06': '6a2f0cba13af69a64f8946f2327d133549d6f969234d65155b7261b64515420b',
-  '2027-01-07': 'c8326e7611bbb97eb7430e81a27cc20139b16b5c100d0795cad0fbfe21c02448',
-  '2027-01-08': '1d2e0d334664aaf86a06993d39dd5c07fc05f8f8f3677ab475f56d4e27da6f93',
-  '2027-01-09': 'cf1ba78d67f43616ba2771d7f0b029dfcd7c8fd3c0f3b6c32c602484c74e046a',
-  '2027-01-10': '17059645e047600f1404c1c3e5696b4de90f6c080c2f8200ef8f5669c2070264',
-  '2027-01-11': '617157ee1470d662125eb54d2a0ebedc951c5bc24991d2e67074526421def1f8',
-  '2027-01-12': '97f1311e163241cbde80ad3b35aeb286adc274158b116cb091dbad58e3f5a512',
-  '2027-01-13': '483a8fef3e86b286c4404c49eb6c6415238cf355cda42cef4307b16c96c24031',
-  '2027-01-14': '80b0eac6014bde1e468422efe004055775deb4199027ae80350ef5a0cc441dcb',
-  '2027-01-15': 'd46aebbc3ef2a98d9b6783c09b679e3cd83c73667976e09fdc57e20d07677e2b',
-  '2027-01-16': '309bc6c30be11efa4ad3501ab4221bff805de7847ba58502e800ae9c9a9f459e',
-  '2027-01-17': 'ccfabd0d4353b92f1c8b28f24f61b970a9ad68326308da88f0b23dad0c9a2d85',
-  '2027-01-18': '7d99968b77f396e94a6e1f0cdd45383a13eb1b3d1e7efecef14a9d08b0888538',
-  '2027-01-19': '6d21a50a9d922a463de8020ae7a033f1f940eed0fbdfae12f5a42cc166575f9c',
-  '2027-01-20': '9ce82a51462a7456e535e1df8fbb9736cb09e9de61132f9983807ac5166c9dd9'
-};
-const GATE_ACCESS_KEY = "zjl_mirror_access_v1";
-function gateTodayKey(){
-  try{
-    const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-    const m = {};
-    parts.forEach(p=>{ m[p.type]=p.value; });
-    return m.year+"-"+m.month+"-"+m.day;
-  }catch(e){
-    const d = new Date(Date.now()+8*3600*1000);
-    return d.toISOString().slice(0,10);
+const GATE_SECRET = "545ba4f507f98da7f69abb5ad2db17dc";
+const GATE_ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const GATE_ACCESS_KEY = "zjl_mirror_access_v2";
+const GATE_TTL_MIN = 24*60 + 120; // 24 小时有效 + 2 小时缓冲，避免换码稍晚出现空档
+function gateEncodeTs(min){
+  let s = "";
+  for(let i=4;i>=0;i--){ s += GATE_ALPHA[Math.floor(min / Math.pow(32,i)) % 32]; }
+  return s;
+}
+function gateDecodeTs(str){
+  let n = 0;
+  for(let i=0;i<str.length;i++){
+    const idx = GATE_ALPHA.indexOf(str[i]);
+    if(idx < 0) return null;
+    n = n*32 + idx;
   }
+  return n;
+}
+function gateSig(tsCode){
+  const h = sha256Hex(GATE_SECRET+"|"+tsCode);
+  let n = parseInt(h.slice(0,8),16) >>> 2;
+  let out = "";
+  for(let i=0;i<6;i++){
+    out = GATE_ALPHA[n % 32] + out;
+    n = Math.floor(n / 32);
+  }
+  return out;
 }
 function gateNormCode(v){
   let n = String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(n.length===8) n = "ZJL"+n;
+  if(n.length===14 && n.indexOf("ZJL")===0) n = n.slice(3);
   return n;
 }
 function gateCheck(v){
-  const dateKey = gateTodayKey();
-  const target = GATE_HASHES[dateKey];
-  if(!target) return {ok:false, msg:"本期兑换码已到期，请获取新一期兑换码。"};
   const n = gateNormCode(v);
-  if(n.length!==11) return {ok:false, msg:"兑换码格式不对，应为 ZJL-XXXX-XXXX。"};
-  const h = sha256Hex(GATE_SALT+"|"+dateKey+"|"+n);
-  if(h===target) return {ok:true};
-  return {ok:false, msg:"兑换码不对，或不是今天的码。请核对日期后再试。"};
-}
-function gateUnlocked(){
+  if(n.length!==11) return {ok:false, msg:"兑换码格式不对，应为 ZJL-XXXXX-XXXXXX。"};
+  const tsCode = n.slice(0,5);
+  const sig = n.slice(5);
+  const ts = gateDecodeTs(tsCode);
+  if(ts === null) return {ok:false, msg:"兑换码里有不认识的字符，请核对后再试。"};
+  const nowMin = Math.floor(Date.now()/60000);
+  if(ts > nowMin + 10) return {ok:false, msg:"兑换码还没生效，请检查手机时间或联系主理人。"};
+  if(nowMin - ts > GATE_TTL_MIN) return {ok:false, msg:"这个兑换码已超过 24 小时有效期，请使用最新兑换码。"};
+  if(gateSig(tsCode) !== sig) return {ok:false, msg:"兑换码不对，请核对是否输入完整。"};
+  return {ok:true};
+}function gateUnlocked(){
   try{ return localStorage.getItem(GATE_ACCESS_KEY)==="1"; }catch(e){ return false; }
 }
 function gateUnlock(){
