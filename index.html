@@ -1135,6 +1135,14 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
   .hero .hearts i:nth-child(2){right:150px!important;top:500px!important;width:10px!important;height:10px!important;opacity:.55!important;}
   .hero .hearts i:nth-child(n+3){display:none!important;}
 }
+/* ============ 兑换码门槛 ============ */
+.code-step .code-input{width:100%;box-sizing:border-box;border:1.5px solid rgba(43,22,32,.18);border-radius:14px;background:var(--card);padding:14px 15px;font:700 18px/1.2 var(--mono);letter-spacing:.06em;color:var(--ink);text-transform:uppercase;outline:none;margin-top:4px;}
+.code-step .code-input::placeholder{color:#B9A4AA;font-weight:500;letter-spacing:.04em;}
+.code-step .code-input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(154,46,69,.12);}
+.code-step .code-msg{min-height:18px;font-size:12px;line-height:1.5;margin-top:8px;color:var(--violet);font-weight:500;}
+.code-step .code-msg.ok{color:#3E7A57;}
+.code-step .code-tip{font-size:11.5px;line-height:1.65;color:var(--muted);margin-top:10px;}
+.code-step .btn:disabled{opacity:.45;}
 </style>
 </head>
 <body>
@@ -1343,15 +1351,26 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
 <!-- 状态选择弹层 -->
 <div class="mask" id="mask">
   <div class="sheet">
-    <h3>先选你现在的状态</h3>
-    <div class="ss">接下来题目里的「TA」，指的就是这个人：</div>
-    <div class="modes" id="modes">
-      <button class="mode" data-mode="love">恋爱中<small>TA＝你现在的恋人</small></button>
-      <button class="mode" data-mode="crush">暧昧期<small>TA＝你现在的暧昧对象</small></button>
-      <button class="mode" data-mode="single">单身<small>TA＝过去的人，或想象的人</small></button>
+    <div id="codeStep" class="code-step">
+      <h3>先输入今日兑换码</h3>
+      <div class="ss">每天 0 点自动更新；请填入购买当天对应的兑换码：</div>
+      <input class="code-input" id="codeInput" maxlength="20" placeholder="ZJL-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="code-msg" id="codeMsg"></div>
+      <button class="btn block" id="btnVerify">验证并继续</button>
+      <div class="code-tip">不区分大小写，横杠可省略。兑换码仅供当天使用。</div>
+      <button class="close" id="btnCodeClose">再看看介绍</button>
     </div>
-    <button class="btn block" id="btnStart" disabled>开始作答 · 48 题</button>
-    <button class="close" id="btnClose">再看看介绍</button>
+    <div id="modeStep" style="display:none">
+      <h3>先选你现在的状态</h3>
+      <div class="ss">接下来题目里的「TA」，指的就是这个人：</div>
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="love">恋爱中<small>TA＝你现在的恋人</small></button>
+        <button class="mode" data-mode="crush">暧昧期<small>TA＝你现在的暧昧对象</small></button>
+        <button class="mode" data-mode="single">单身<small>TA＝过去的人，或想象的人</small></button>
+      </div>
+      <button class="btn block" id="btnStart" disabled>开始作答 · 48 题</button>
+      <button class="close" id="btnClose">再看看介绍</button>
+    </div>
   </div>
 </div>
 
@@ -2386,8 +2405,147 @@ function show(id){
   }).join("");
 })();
 
+/* ---------- 兑换码门槛（按北京时间每天 0 点自动切换） ---------- */
+function sha256Hex(ascii){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const mask=0xffffffffn;
+  let h=[0x6a09e667n,0xbb67ae85n,0x3c6ef372n,0xa54ff53an,0x510e527fn,0x9b05688cn,0x1f83d9abn,0x5be0cd19n];
+  function rotr(x,n){ return ((x>>BigInt(n))|(x<<BigInt(32-n)))&mask; }
+  const bytes=[];
+  for(let i=0;i<ascii.length;i++) bytes.push(ascii.charCodeAt(i)&255);
+  const bitLen=BigInt(bytes.length)*8n;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  for(let i=7;i>=0;i--) bytes.push(Number((bitLen>>BigInt(i*8))&255n));
+  for(let off=0;off<bytes.length;off+=64){
+    const w=new Array(64).fill(0n);
+    for(let i=0;i<16;i++){
+      w[i]=(BigInt(bytes[off+i*4])<<24n)|(BigInt(bytes[off+i*4+1])<<16n)|(BigInt(bytes[off+i*4+2])<<8n)|BigInt(bytes[off+i*4+3]);
+    }
+    for(let i=16;i<64;i++){
+      const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>3n);
+      const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>10n);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)&mask;
+    }
+    let [a,b,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){
+      const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      const ch=(e&f)^((~e)&g);
+      const t1=(hh+S1+ch+BigInt(K[i])+w[i])&mask;
+      const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      const maj=(a&b)^(a&c)^(b&c);
+      const t2=(S0+maj)&mask;
+      hh=g; g=f; f=e; e=(d+t1)&mask; d=c; c=b; b=a; a=(t1+t2)&mask;
+    }
+    h[0]=(h[0]+a)&mask; h[1]=(h[1]+b)&mask; h[2]=(h[2]+c)&mask; h[3]=(h[3]+d)&mask;
+    h[4]=(h[4]+e)&mask; h[5]=(h[5]+f)&mask; h[6]=(h[6]+g)&mask; h[7]=(h[7]+hh)&mask;
+  }
+  return h.map(x=>x.toString(16).padStart(8,"0")).join("");
+}
+const GATE_SALT = "ZHAOJIAN-LAB-MIRROR-2026-V1";
+const GATE_HASHES = {
+  '2026-12-22': '92e5e0d7e4a88d66f3999996c21d52b78d53f12c6e00d3ab1960dc9902ec7820',
+  '2026-12-23': 'ab9bd9e13ddbb36a4fc67f6d1c6b3e870ce46179e6c1c4dd109c664460d65979',
+  '2026-12-24': 'eaa54384ed8b73f1b0bfb06d04e2732efbcf4ad6a13551e49e66d09b4f86a381',
+  '2026-12-25': 'f0c21a17a51cd79cb0303679ab8038568a2181d9b06d17700f4f050a2a5148de',
+  '2026-12-26': 'e67feeee46fbf5047105c83aa5dedce49c57d6dc9c9e3c60d10053c20625fc3a',
+  '2026-12-27': '785d01a8321777a03dd9b52711b3be907b5a89900e0300aeaffb691590b9ca08',
+  '2026-12-28': '6c439f295e277c9c7f3119fd665e3352c9b632f95f4e663c397a473c0dab9122',
+  '2026-12-29': 'cfdcb35e90971549f891963c27369f570108451c8e81c4ec7b108a5810c7f7d5',
+  '2026-12-30': 'f96d54428f9228e0bbcf1dad362fbbcdef1d6ceae1cb99d1db2b275da6813751',
+  '2026-12-31': '84bcc927071889889a1e907b1de733ffab5cf5a42ab992bd3ff54782d4439eb0',
+  '2027-01-01': 'b032626d84c295d87d80261e1d10b28a4958d35664154352146969c67e4b773d',
+  '2027-01-02': 'c3e820a62ada5f3e34105f9f47ae686a1a2c71da7eb1a5588488fdd7d8e84986',
+  '2027-01-03': 'b0e0a097ad949e8d0e15facdb2275665aa82762e5c2cbe56b8e2df7461fc821e',
+  '2027-01-04': 'ef8b5dec2ba4cdb3e0714fc17580d814ed3dd17cdb3125f3f2592cf084257f40',
+  '2027-01-05': '5c0c5d5e8d28d3724b81353d9472ac1fb6560ea8525d3a357401c5a072b0be85',
+  '2027-01-06': '6a2f0cba13af69a64f8946f2327d133549d6f969234d65155b7261b64515420b',
+  '2027-01-07': 'c8326e7611bbb97eb7430e81a27cc20139b16b5c100d0795cad0fbfe21c02448',
+  '2027-01-08': '1d2e0d334664aaf86a06993d39dd5c07fc05f8f8f3677ab475f56d4e27da6f93',
+  '2027-01-09': 'cf1ba78d67f43616ba2771d7f0b029dfcd7c8fd3c0f3b6c32c602484c74e046a',
+  '2027-01-10': '17059645e047600f1404c1c3e5696b4de90f6c080c2f8200ef8f5669c2070264',
+  '2027-01-11': '617157ee1470d662125eb54d2a0ebedc951c5bc24991d2e67074526421def1f8',
+  '2027-01-12': '97f1311e163241cbde80ad3b35aeb286adc274158b116cb091dbad58e3f5a512',
+  '2027-01-13': '483a8fef3e86b286c4404c49eb6c6415238cf355cda42cef4307b16c96c24031',
+  '2027-01-14': '80b0eac6014bde1e468422efe004055775deb4199027ae80350ef5a0cc441dcb',
+  '2027-01-15': 'd46aebbc3ef2a98d9b6783c09b679e3cd83c73667976e09fdc57e20d07677e2b',
+  '2027-01-16': '309bc6c30be11efa4ad3501ab4221bff805de7847ba58502e800ae9c9a9f459e',
+  '2027-01-17': 'ccfabd0d4353b92f1c8b28f24f61b970a9ad68326308da88f0b23dad0c9a2d85',
+  '2027-01-18': '7d99968b77f396e94a6e1f0cdd45383a13eb1b3d1e7efecef14a9d08b0888538',
+  '2027-01-19': '6d21a50a9d922a463de8020ae7a033f1f940eed0fbdfae12f5a42cc166575f9c',
+  '2027-01-20': '9ce82a51462a7456e535e1df8fbb9736cb09e9de61132f9983807ac5166c9dd9'
+};
+const GATE_ACCESS_KEY = "zjl_mirror_access_v1";
+function gateTodayKey(){
+  try{
+    const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const m = {};
+    parts.forEach(p=>{ m[p.type]=p.value; });
+    return m.year+"-"+m.month+"-"+m.day;
+  }catch(e){
+    const d = new Date(Date.now()+8*3600*1000);
+    return d.toISOString().slice(0,10);
+  }
+}
+function gateNormCode(v){
+  let n = String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(n.length===8) n = "ZJL"+n;
+  return n;
+}
+function gateCheck(v){
+  const dateKey = gateTodayKey();
+  const target = GATE_HASHES[dateKey];
+  if(!target) return {ok:false, msg:"本期兑换码已到期，请获取新一期兑换码。"};
+  const n = gateNormCode(v);
+  if(n.length!==11) return {ok:false, msg:"兑换码格式不对，应为 ZJL-XXXX-XXXX。"};
+  const h = sha256Hex(GATE_SALT+"|"+dateKey+"|"+n);
+  if(h===target) return {ok:true};
+  return {ok:false, msg:"兑换码不对，或不是今天的码。请核对日期后再试。"};
+}
+function gateUnlocked(){
+  try{ return localStorage.getItem(GATE_ACCESS_KEY)==="1"; }catch(e){ return false; }
+}
+function gateUnlock(){
+  try{ localStorage.setItem(GATE_ACCESS_KEY,"1"); }catch(e){}
+}
+
 /* ---------- 状态选择弹层 ---------- */
-document.querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click",()=>{ $("#mask").classList.add("show"); }));
+function openGate(){
+  const codeStep = $("#codeStep"), modeStep = $("#modeStep");
+  if(gateUnlocked()){
+    codeStep.style.display = "none";
+    modeStep.style.display = "block";
+  }else{
+    codeStep.style.display = "block";
+    modeStep.style.display = "none";
+    const inp = $("#codeInput");
+    inp.value = "";
+    const msg = $("#codeMsg"); msg.textContent = ""; msg.className = "code-msg";
+    setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 120);
+  }
+  $("#mask").classList.add("show");
+}
+document.querySelectorAll("[data-start]").forEach(b=>b.addEventListener("click", openGate));
+$("#btnCodeClose").addEventListener("click",()=>$("#mask").classList.remove("show"));
+$("#codeInput").addEventListener("input",function(){ this.value = this.value.toUpperCase(); });
+$("#codeInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#btnVerify").click(); }});
+$("#btnVerify").addEventListener("click",()=>{
+  const res = gateCheck($("#codeInput").value);
+  const msg = $("#codeMsg");
+  if(res.ok){
+    gateUnlock();
+    msg.textContent = "验证通过";
+    msg.className = "code-msg ok";
+    setTimeout(()=>{
+      $("#codeStep").style.display = "none";
+      $("#modeStep").style.display = "block";
+    }, 180);
+  }else{
+    msg.textContent = res.msg;
+    msg.className = "code-msg";
+    $("#codeInput").focus();
+  }
+});
 $("#btnClose").addEventListener("click",()=>$("#mask").classList.remove("show"));
 $("#mask").addEventListener("click",e=>{ if(e.target.id==="mask") $("#mask").classList.remove("show"); });
 document.querySelectorAll("#modes .mode").forEach(btn=>{
