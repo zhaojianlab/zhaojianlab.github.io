@@ -1353,11 +1353,11 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
   <div class="sheet">
     <div id="codeStep" class="code-step">
       <h3>先输入兑换码</h3>
-      <div class="ss">兑换码请在购买后 24 小时内输入使用，逾期失效：</div>
+      <div class="ss">兑换码请在购买当日内输入使用，逾期失效：</div>
       <input class="code-input" id="codeInput" maxlength="24" placeholder="ZJL-XXXXX-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="code-msg" id="codeMsg"></div>
       <button class="btn block" id="btnVerify">验证并继续</button>
-      <div class="code-tip">不区分大小写，横杠可省略；请在购买后 24 小时内使用，逾期失效。</div>
+      <div class="code-tip">不区分大小写，横杠可省略；仅限购买当日使用，逾期失效。</div>
       <button class="close" id="btnCodeClose">再看看介绍</button>
     </div>
     <div id="modeStep" style="display:none">
@@ -2445,20 +2445,19 @@ function sha256Hex(ascii){
 const GATE_SECRET = "545ba4f507f98da7f69abb5ad2db17dc";
 const GATE_ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const GATE_ACCESS_KEY = "zjl_mirror_access_v2";
-const GATE_TTL_MIN = 50*60; // 旧码后台保留 50 小时：每天换一次码，保证换码前下单的买家仍至少有 24 小时可用
-function gateEncodeTs(min){
-  let s = "";
-  for(let i=4;i>=0;i--){ s += GATE_ALPHA[Math.floor(min / Math.pow(32,i)) % 32]; }
-  return s;
+const GATE_DAY_OFFSET = 12345678;
+const GATE_BJ_MS = 8*3600*1000;
+function gateBjDay(nowMs){
+  return Math.floor(((nowMs === undefined ? Date.now() : nowMs) + GATE_BJ_MS) / 86400000);
 }
-function gateDecodeTs(str){
+function gateDecodeDay(str){
   let n = 0;
   for(let i=0;i<str.length;i++){
     const idx = GATE_ALPHA.indexOf(str[i]);
     if(idx < 0) return null;
     n = n*32 + idx;
   }
-  return n;
+  return n - GATE_DAY_OFFSET;
 }
 function gateSig(tsCode){
   const h = sha256Hex(GATE_SECRET+"|"+tsCode);
@@ -2480,11 +2479,12 @@ function gateCheck(v){
   if(n.length!==11) return {ok:false, msg:"兑换码格式不对，应为 ZJL-XXXXX-XXXXXX。"};
   const tsCode = n.slice(0,5);
   const sig = n.slice(5);
-  const ts = gateDecodeTs(tsCode);
-  if(ts === null) return {ok:false, msg:"兑换码里有不认识的字符，请核对后再试。"};
-  const nowMin = Math.floor(Date.now()/60000);
-  if(ts > nowMin + 10) return {ok:false, msg:"兑换码还没生效，请检查手机时间或联系客服。"};
-  if(nowMin - ts > GATE_TTL_MIN) return {ok:false, msg:"这个兑换码已失效，请在购买后 24 小时内使用；如有疑问请联系客服。"};
+  const day = gateDecodeDay(tsCode);
+  if(day === null) return {ok:false, msg:"兑换码里有不认识的字符，请核对后再试。"};
+  const today = gateBjDay(Date.now());
+  if(day > today + 1) return {ok:false, msg:"兑换码不对，请核对是否输入完整。"};
+  if(day === today + 1) return {ok:false, msg:"兑换码还没生效，请检查手机时间或联系客服。"};
+  if(day < today - 1) return {ok:false, msg:"这个兑换码已失效，请在购买当日使用；如有疑问请联系客服。"};
   if(gateSig(tsCode) !== sig) return {ok:false, msg:"兑换码不对，请核对是否输入完整。"};
   return {ok:true};
 }function gateUnlocked(){
