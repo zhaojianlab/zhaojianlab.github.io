@@ -235,7 +235,8 @@ button{font-family:inherit;}
 .rc::before{content:"镜";position:absolute;right:-12px;bottom:-54px;font-size:210px;font-weight:900;color:rgba(255,255,255,.09);line-height:1;pointer-events:none;}
 .rc-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:#CFC8FF;font-weight:700;position:relative;z-index:1;}
 .rc-main{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:18px;position:relative;z-index:1;}
-.rc-theme-title{font-size:clamp(20px,5.4vw,24px);font-weight:700;color:var(--lime);letter-spacing:.08em;line-height:1.35;margin-bottom:9px;white-space:nowrap;position:relative;z-index:1;}
+.rc-main>div:first-child{min-width:0;flex:1;}
+.rc-theme-title{font-size:clamp(28px,calc((100vw - 86px)/7),62px);font-weight:900;color:var(--lime);letter-spacing:.02em;line-height:1.08;margin:14px 0 12px;white-space:nowrap;position:relative;z-index:1;}
 .rc-kicker{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;}
 .rc-name{font-weight:900;font-size:64px;line-height:1.08;color:#fff;letter-spacing:.02em;margin-top:10px;text-shadow:4px 4px 0 var(--ink);}
 .rc-meta{font-family:var(--mono);font-size:11.5px;color:#D8D3FF;margin-top:8px;font-weight:700;}
@@ -576,26 +577,29 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
 /* 结果页 */
 #view-result{background:linear-gradient(180deg,#F8EBE7 0%,#FBF6F1 320px,#FBF6F1 100%);}
 .res{padding:18px 18px 48px;}
-.rc{background:linear-gradient(155deg,#8E2A40 0%,#6A1C2E 52%,#3E1220 100%);border:none;border-radius:28px;padding:24px 20px 22px;box-shadow:0 22px 48px rgba(60,18,30,.26);}
+.rc{background:linear-gradient(155deg,#8E2A40 0%,#6A1C2E 52%,#3E1220 100%);border:none;border-radius:28px;padding:22px 20px 18px;box-shadow:0 22px 48px rgba(60,18,30,.26);}
 .rc::before{content:"♥";right:-14px;bottom:-58px;font-size:222px;color:rgba(255,240,228,.07);}
 .rc-top{color:#E2C2C0;font-weight:600;letter-spacing:.1em;}
-.rc-theme-title{color:#F6E3C4;font-weight:700;letter-spacing:.1em;}
+.rc-main{margin-top:0;align-items:center;}
+.rc-theme-title{color:#F6E3C4;font-weight:900;letter-spacing:.02em;margin:14px 0 12px;}
 .rc-kicker{background:rgba(255,244,236,.14);color:#F6E3C4;border:1px solid rgba(246,227,196,.45);font-weight:600;letter-spacing:.06em;}
-.rc-name{color:#FFF8F0;font-size:62px;font-weight:900;text-shadow:none;letter-spacing:.03em;margin-top:14px;}
-.rc-meta{color:#E2C2C0;font-weight:500;letter-spacing:.04em;margin-top:10px;}
+.rc-name{color:#FFF8F0;font-size:62px;font-weight:900;text-shadow:none;letter-spacing:.03em;margin-top:10px;line-height:1.04;}
+.rc-meta{color:#E2C2C0;font-weight:500;letter-spacing:.04em;margin-top:6px;}
 .rc .seal{background:var(--lime);color:#35121E;border:none;box-shadow:none;}
-.rc-sub{font-size:19px;font-weight:700;color:#FFF3E8;margin-top:20px;letter-spacing:.02em;}
+.rc-sub{font-size:18px;font-weight:700;color:#FFF3E8;margin-top:14px;letter-spacing:.02em;}
 .rc-tag{background:rgba(255,244,236,.1);border:1px solid rgba(246,227,196,.4);color:#F3DEC0;font-weight:500;border-radius:12px;padding:11px 13px;box-shadow:none;line-height:1.8;}
-.rc-metrics{border-top:1px solid rgba(255,244,236,.18);padding-top:16px;}
+.rc-metrics{border-top:1px solid rgba(255,244,236,.18);margin-top:14px;padding-top:12px;}
 .metric .ml{color:#DDBAB8;font-weight:600;}
-.metric .mv{color:#FFF8F0;font-weight:900;}
+.metric .mv{color:#FFF8F0;font-weight:900;font-size:48px;}
 .metric .mv small{color:#DDBAB8;font-weight:500;}
-.metric .mv.stage{color:#F1D9AE;font-size:28px;}
-.metric .ms{color:#E6CAC6;font-weight:400;}
+.metric .mv.stage{color:#F1D9AE;font-size:25px;line-height:1.35;}
+.metric .ms{font-size:11px;line-height:1.5;}
 .rr-track{background:rgba(255,244,236,.16);border:none;height:5px;}
 .rr-track i{background:var(--lime);border:none;width:15px;height:15px;top:-5px;box-shadow:0 0 0 4px rgba(227,196,142,.22);}
-.rr-labels{color:#DDBAB8;font-weight:500;}
+.ruler{margin-top:12px;}
+.rr-labels{color:#DDBAB8;font-weight:500;margin-top:7px;}
 .rr-labels span.on{color:#F1D9AE;font-weight:700;}
+.rc-btns{margin-top:14px;}
 .rc-btns .btn{box-shadow:none;font-weight:700;}
 .rc .btn{background:var(--lime);color:#35121E;}
 .rc .btn.line{background:transparent;color:#FFF3E8;border-color:rgba(255,243,232,.5);}
@@ -958,6 +962,7 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
   #view-result .res{max-width:920px;margin:0 auto;padding:28px 24px 72px;}
   .rc{padding:34px 32px 30px;border-radius:32px;}
   .rc-name{font-size:40px;}
+  .rc-theme-title{font-size:40px;}
   .rc-sub{font-size:15px;line-height:1.9;}
   .res .detail{padding:20px 22px;}
   .res .rc-metrics{gap:22px;}
@@ -1264,7 +1269,7 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
         <div class="sbar"><span>怕被丢下</span><div><i style="width:78%"></i></div><em>78</em></div>
         <div class="sbar"><span>有话不说</span><div><i style="width:84%"></i></div><em>84</em></div>
         <div class="sbar"><span>吵完难和好</span><div><i style="width:71%"></i></div><em>71</em></div>
-        <div class="sbar"><span>不会拒绝</span><div><i style="width:48%"></i></div><em>48</em></div>
+        <div class="sbar"><span>想听一句确定</span><div><i style="width:48%"></i></div><em>48</em></div>
       </div>
     </div>
     <div class="report-list">
@@ -1295,6 +1300,7 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
       <div class="ref"><span><b>分离焦虑 / 亲密回避 ·</b> ECR 亲密关系经历量表（Brennan, Clark &amp; Shaver, 1998）。</span></div>
       <div class="ref"><span><b>信任悬置 ·</b> Rempel, Holmes &amp; Zanna（1985）人际信任量表。</span></div>
       <div class="ref"><span><b>确认渴求 ·</b> Joiner &amp; Metalsky（2001）过度寻求保证研究。</span></div>
+      <div class="ref"><span><b>被看见和理解 ·</b> Reis &amp; Shaver（1988）亲密关系中的回应性与被理解感研究。</span></div>
       <div class="ref"><span><b>冲突与修复 ·</b> Gottman（1994）婚姻冲突研究；Gottman &amp; Levenson（1992）冲突修复。</span></div>
       <div class="ref"><span><b>自我消耗 ·</b> 参照 PSS 知觉压力量表（Cohen 等，1983）的情境压力问法。</span></div>
       <div class="ref"><span><b>四层框架 ·</b> 照见实验室自建整理（底色 / 需求 / 习惯 / 回响），四层等权，不直接继承任何现成量表常模。</span></div>
@@ -1307,7 +1313,8 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
     <span class="tag" style="background:var(--sky);color:var(--ink);">Q &amp; A</span>
     <h2 class="lh">常见问题</h2>
     <div class="faq">
-      <details open><summary>「底色 / 需求 / 习惯 / 回响」四层是什么意思？</summary><div class="fa">这是我们自己整理的一套看关系的顺序：<b>底色</b>是你带进关系的（怕被丢下、怕靠太近、忍不住核对）；<b>需求</b>是你在关系里想被满足的（想听一句确定、靠被需要安心）；<b>习惯</b>是你习惯怎么做（不会拒绝、有话不说、吵完难和好）；<b>回响</b>是这段关系最后留给你的（越谈越累、心里不踏实）。四层等权平均，就是你的关系内耗指数。</div></details>
+      <details open><summary>「底色 / 需求 / 习惯 / 回响」四层是什么意思？</summary><div class="fa">这是我们自己整理的一套看关系的顺序：<b>底色</b>是你带进关系的（怕被丢下、怕靠太近、忍不住核对）；<b>需求</b>是你在关系里想被满足的（想被看见和理解、靠被需要安心）；<b>习惯</b>是你习惯怎么做（想听一句确定、有话不说、吵完难和好）；<b>回响</b>是这段关系最后留给你的（越谈越累、心里不踏实）。四层等权平均，就是你的关系内耗指数。</div></details>
+      <details><summary>8 种关系镜像怎么划分？</summary><div class="fa">8 型不是把 10 个维度简单切成 8 份，而是先设 8 条「关系里的高分原型」：每型用 2 个核心维度定骨架，再配一条完整的 10 维目标剖面。测完后，你的 10 维得分会和 8 条剖面逐一比对，核心维度权重更高；距离最近的为主类型，第二名很接近时同时显示隐性倾向。所以换一段关系、换一个阶段，结果都可能变化。</div></details>
       <details><summary>为什么是 48 题，有的题还正着反着问？</summary><div class="fa">10 个维度各 4 题（2 道正向、2 道反向），再加 8 道效度题，共 48 题。反向题是故意拧着问的，比如「TA 忙起来没空陪我，我一个人待着也挺自在」——防的就是一路点「比较符合」也能拿高分。效度题单独算滤镜指数，不进总分。</div></details>
       <details><summary>「滤镜指数」是什么？</summary><div class="fa">由 8 道效度题单独算出的分数，看你是不是带着暖光在看这段关系：0–29 清醒，30–69 正常，70–100 理想化。它不参与内耗指数，只做提醒——分数再精细，量的也是你此刻眼里的关系。</div></details>
       <details><summary>测出来是「追光型」，是不是说我不好？</summary><div class="fa">8 种镜像没有好坏，每种只是一种用力方式，也各有各的累法。结果给你的是此刻的 10 维剖面和最接近的一型，不是人格判决书；报告还会告诉你累在哪一层、哪三维，以及今晚就能做的一件小事。如果情绪已经持续影响生活，请找专业心理咨询。</div></details>
@@ -1488,17 +1495,17 @@ const DATA = {
       }
     },
     {
-      "key": "need",
-      "name": "确认渴求",
-      "plain": "想听一句确定",
-      "en": "NEED FOR PROOF",
-      "desc": "你需要 TA 多明确地证明爱。",
-      "high": "TA 少说了几句肯定，你就容易怀疑自己是不是没那么重要。",
-      "low": "TA 没把以后说满，你也能顺其自然，不急着要承诺。",
+      "key": "seenheard",
+      "name": "被看见和理解",
+      "plain": "想被看见",
+      "en": "TO BE SEEN",
+      "desc": "你有多希望 TA 看见并听懂你的感受。",
+      "high": "你心里有事时，希望 TA 不用你把话全说开就能察觉。",
+      "low": "TA 不主动追问你的内心，你也不太觉得缺了什么。",
       "color": "#B5533C",
       "mirror": {
-        "high": "你要的不是一句情话，而是一个不会被推翻的确定。",
-        "low": "你不太需要反复确认，也能感到被爱。"
+        "high": "你想被看见，不是要被读心，而是希望 TA 愿意多听你一句。",
+        "low": "你不用靠被追问，也能确认自己的感受值得被在意。"
       }
     },
     {
@@ -1516,17 +1523,17 @@ const DATA = {
       }
     },
     {
-      "key": "yield",
-      "name": "边界让渡",
-      "plain": "不会拒绝",
-      "en": "SELF-YIELD",
-      "desc": "你会为了关系让出多少自己。",
-      "high": "不想要的你也答应，怕拒绝之后 TA 不高兴。",
-      "low": "你会在不伤人的前提下，把自己的「不」说清楚。",
+      "key": "need",
+      "name": "确认渴求",
+      "plain": "想听一句确定",
+      "en": "NEED FOR PROOF",
+      "desc": "你需要 TA 多明确地证明爱。",
+      "high": "TA 少说了几句肯定，你就容易怀疑自己是不是没那么重要。",
+      "low": "TA 没把以后说满，你也能顺其自然，不急着要承诺。",
       "color": "#B5533C",
       "mirror": {
-        "high": "你以为退一步就能留住关系，退到最后却找不到自己。",
-        "low": "你有边界，关系反而更容易呼吸。"
+        "high": "你要的不是一句情话，而是一个不会被推翻的确定。",
+        "low": "你不太需要反复确认，也能感到被爱。"
       }
     },
     {
@@ -1603,21 +1610,21 @@ const DATA = {
       "name": "需求",
       "plain": "你想从关系里要的",
       "dims": [
-        "need",
+        "seenheard",
         "useful"
       ],
-      "desc": "你在关系里最想被满足的是什么：想要被反复确认，还是靠被需要才安心。"
+      "desc": "你在关系里最想被满足的是什么：想被看见和理解，还是靠被需要才安心。"
     },
     {
       "key": "posture",
       "name": "习惯",
       "plain": "你习惯怎么做",
       "dims": [
-        "yield",
+        "need",
         "mute",
         "repair"
       ],
-      "desc": "你在关系里的默认动作：先答应、憋着不说，还是吵完不知道怎么收场。"
+      "desc": "你在关系里的默认动作：想听一句确定、憋着不说，还是吵完不知道怎么收场。"
     },
     {
       "key": "echo",
@@ -1651,9 +1658,9 @@ const DATA = {
         90,
         35,
         45,
+        70,
+        45,
         90,
-        45,
-        45,
         40,
         40,
         55,
@@ -1699,9 +1706,9 @@ const DATA = {
         70,
         35,
         90,
+        55,
+        40,
         75,
-        40,
-        40,
         45,
         45,
         55,
@@ -1747,7 +1754,7 @@ const DATA = {
         40,
         90,
         40,
-        35,
+        45,
         35,
         40,
         85,
@@ -1797,7 +1804,7 @@ const DATA = {
         55,
         60,
         45,
-        45,
+        55,
         50,
         50,
         60,
@@ -1827,45 +1834,45 @@ const DATA = {
       "key": "ferryman",
       "name": "摆渡型",
       "code": "RMI-E",
-      "sub": "什么都答应，就是不会说「不」",
-      "verdict": "你是摆渡型：先照顾别人，把自己排在最后。",
+      "sub": "总在照顾别人，自己的需要却不说",
+      "verdict": "你是摆渡型：把别人都照顾好了，自己的需要却不说。",
       "youAre": [
-        "明明不想去那个聚会，TA 一劝，你还是会答应陪着去。",
+        "TA 需要帮忙时，你总是第一个顶上，很少先问自己累不累。",
         "「都行」「我都可以」是你的口头禅，其实你心里有想要的。",
-        "TA 需要你的时候你特别踏实，TA 自己能处理得很好，你反而会有点失落。"
+        "TA 能把自己照顾得很好时，你反而会有点失落，怕自己不再被需要。"
       ],
       "keyDims": [
         "useful",
-        "yield"
+        "mute"
       ],
       "tag": "你把所有人都渡到对岸，自己还站在水里。",
       "vector": [
         65,
         30,
         40,
-        60,
+        55,
         90,
-        90,
-        45,
+        50,
+        80,
         40,
         55,
         55
       ],
       "color": "#A98045",
-      "essence": "你很会照顾人，记得住 TA 的喜好、情绪和需求，却常常把自己排在最后。你怕拒绝、怕让人失望，也怕自己不够好，于是用「有用」「懂事」「好相处」来换爱。你付出很多，但心里偶尔会冒出委屈：为什么没有人这样对我。",
-      "misread": "别人常以为你脾气好、什么都愿意，其实你的「好」里藏着怕被丢下的紧张。",
+      "essence": "你很会照顾人，也习惯用「有用」「懂事」来确认自己在这段关系里的位置。你不太说自己的想要和委屈，怕添麻烦，也怕说了显得自己不够好。你付出很多，却偶尔会委屈：为什么没有人这样对我。",
+      "misread": "别人常以为你脾气好、什么都可以，其实你的「好」里藏着怕不被需要的紧张。",
       "practice": "下一次想说「都行」的时候，试着说一次「我想……」——从吃什么、去哪里这种小事开始。",
       "quote": "「我都可以」——这三个字后面，常常藏着你没说出口的想要。",
       "en": "THE FERRYMAN",
       "kit": [
         "每天做一件只让自己开心的小事，不解释理由。",
-        "练习一次不带歉意的拒绝：「这次我不去，你们玩得开心。」",
+        "练习说一次自己的想要：「这次我想……」不用等别人猜。",
         "把对 TA 的付出列个清单，圈出哪些是你真的愿意做的。"
       ],
       "depth": {
         "origin": "你可能很早就知道：乖一点、有用一点，才会被喜欢。",
         "need": "你想被需要，更想被无条件地留下。",
-        "strategy": "你用懂事、迁就、先照顾别人，来确保自己不会被丢下。",
+        "strategy": "你用懂事、先照顾别人、把自己的想要咽回去，来确保自己不会被丢下。",
         "echo": "你越能扛，别人越不觉得你需要被照顾。",
         "shadow": "委屈攒到一定程度，你会突然想逃离，或者在别处爆发。",
         "care": "先承认你也想要，别再把「想要」当成不懂事。"
@@ -1926,29 +1933,29 @@ const DATA = {
       "sub": "把好的都给了出去，最后累到自己",
       "verdict": "你是透支型：爱得太用力，把自己给掏空了。",
       "youAre": [
-        "你总是迁就、照顾、替 TA 考虑，把自己排在最后。",
+        "你总是先顾着 TA 的需要，把自己排在后面。",
         "「我没事，你开心就好」是你说得最多的话。",
         "你常要独自缓很久才有力气，却还在继续撑。"
       ],
       "keyDims": [
         "drain",
-        "yield"
+        "useful"
       ],
       "tag": "你把自己一点一点给出去，最后找不到自己。",
       "vector": [
         50,
         40,
         40,
+        55,
+        80,
         50,
-        65,
-        85,
-        45,
+        55,
         45,
         90,
         65
       ],
       "color": "#8C5A57",
-      "essence": "你爱得很用力：迁就、照顾、替对方考虑，把关系放在自己前面。你以为只要再努力一点，关系就会好起来；可镜子里的你越来越疲惫，连笑都变得小心翼翼。你不是不幸福，只是太久没有把自己算进去。",
+      "essence": "你爱得很用力：照顾、体谅、替对方考虑，把关系放在自己前面。你以为只要再努力一点，关系就会好起来；可镜子里的你越来越疲惫，连笑都变得小心翼翼。你不是不幸福，只是太久没有把自己算进去。",
       "misread": "别人常以为你「很会爱人」，其实你是在用耗尽自己，换一段不散的关系。",
       "practice": "今天先停一件你一直在替 TA 做、但并不是你真正想做的事，看看会发生什么。",
       "quote": "「我没事，你开心就好。」——你说这话时，常常是最有事的时候。",
@@ -1988,8 +1995,8 @@ const DATA = {
         15,
         25,
         20,
-        20,
         25,
+        20,
         20,
         20,
         15,
@@ -2104,7 +2111,7 @@ const DATA = {
       "group": "trust",
       "reverse": true,
       "validity": false,
-      "text": "TA 说在忙，我通常就信了，不会接着猜 TA 是不是在敷衍我。"
+      "text": "TA 没秒回消息时，我会先做自己的事，过一会儿再看手机。"
     },
     {
       "id": "q12",
@@ -2117,34 +2124,34 @@ const DATA = {
     {
       "id": "q13",
       "n": 13,
-      "group": "need",
+      "group": "seenheard",
       "reverse": false,
       "validity": false,
-      "text": "TA 很久没夸我或说喜欢我，我会怀疑自己是不是没那么重要了。"
+      "text": "我心里有事、情绪也不太高时，我会希望 TA 能看出来，而不是等我把话全说开。"
     },
     {
       "id": "q14",
       "n": 14,
-      "group": "need",
+      "group": "seenheard",
       "reverse": false,
       "validity": false,
-      "text": "就算 TA 平时对我很好，我还是想听 TA 直接说在乎我。"
+      "text": "我跟 TA 说自己的感受时，TA 常先讲道理，让我觉得没被听懂。"
     },
     {
       "id": "q15",
       "n": 15,
-      "group": "need",
+      "group": "seenheard",
       "reverse": true,
       "validity": false,
-      "text": "TA 没把「以后」说得很具体时，我也能顺其自然，不会一直要承诺。"
+      "text": "TA 忘了我随口提过的小喜好，我通常不会往心里去。"
     },
     {
       "id": "q16",
       "n": 16,
-      "group": "need",
+      "group": "seenheard",
       "reverse": true,
       "validity": false,
-      "text": "就算 TA 不常表达感情，我也确定自己值得被爱。"
+      "text": "TA 不主动追问我的内心时，我通常也觉得没关系，不会希望 TA 多探究。"
     },
     {
       "id": "q17",
@@ -2181,34 +2188,34 @@ const DATA = {
     {
       "id": "q21",
       "n": 21,
-      "group": "yield",
+      "group": "need",
       "reverse": false,
       "validity": false,
-      "text": "明明不想去那个聚会，TA 一劝，我还是会答应陪着去。"
+      "text": "就算 TA 平时对我很好，我还是想听 TA 直接说在乎我。"
     },
     {
       "id": "q22",
       "n": 22,
-      "group": "yield",
+      "group": "need",
       "reverse": false,
       "validity": false,
-      "text": "拒绝 TA 之后，我会反复解释、找补，生怕 TA 觉得我不近人情。"
+      "text": "我有时会想确认，自己是不是给过 TA 最幸福、最独特、从未有过的体验。"
     },
     {
       "id": "q23",
       "n": 23,
-      "group": "yield",
+      "group": "need",
       "reverse": true,
       "validity": false,
-      "text": "TA 的看法和我不同时，我能说出自己的意见，不会马上改口顺着 TA。"
+      "text": "TA 没把「以后」说得很具体时，我也能顺其自然，不会一直要承诺。"
     },
     {
       "id": "q24",
       "n": 24,
-      "group": "yield",
+      "group": "need",
       "reverse": true,
       "validity": false,
-      "text": "就算恋爱了，我也会保留自己的固定安排，不会每次都围着 TA 的时间转。"
+      "text": "TA 没明确表态时，我一般也不会反复试探，相处时也不别扭。"
     },
     {
       "id": "q25",
@@ -2328,7 +2335,7 @@ const DATA = {
       "group": "insec",
       "reverse": true,
       "validity": false,
-      "text": "想到以后，我会很自然地把 TA 算进我的生活里。"
+      "text": "哪怕我们之间有点小分歧，我大多时候也不会往「关系要出问题」上想。"
     },
     {
       "id": "q40",
@@ -2403,7 +2410,7 @@ const DATA = {
       "text": "我对这段关系既有满意的地方，也有觉得不够好的地方。"
     }
   ],
-  "originality": "现行 48 题为 2026-12 整份重写版本：保留原有十维、四层与计分结构，题干情境、句式和反向题措辞均重新编写，并对常见亲密关系量表的条目做了逐题避让。理论框架参照 Bowlby 与 Ainsworth 的依恋研究、Gottman 的亲密关系冲突研究等公开文献；本测试不是临床评估，信效度仍在验证中。",
+  "originality": "现行 48 题为 2026-12 整份重写与维度调整版：底色 3 维、需求 2 维、习惯 3 维、回响 2 维，共 10 维、48 题；题干情境、句式和反向题措辞均重新编写，并对常见亲密关系量表的条目做了逐题避让。理论框架参照 Bowlby 与 Ainsworth 的依恋研究、Gottman 的亲密关系冲突研究等公开文献；本测试不是临床评估，信效度仍在验证中。",
   "refs": []
 };
 const RATE = {"RMI-A":15,"RMI-B":9,"RMI-C":14,"RMI-D":11,"RMI-E":15,"RMI-F":11,"RMI-G":17,"RMI-H":8};
@@ -2758,7 +2765,8 @@ function renderResult(){
   const html =
   '<div class="rc">'+
     '<div class="rc-top"><span>照见实验室 · 关系镜像</span><span>RELATIONSHIP REPORT</span></div>'+
-    '<div class="rc-main"><div><div class="rc-theme-title">你在爱里的样子</div><span class="rc-kicker">本次最接近的一型</span><div class="rc-name">'+main.name+'</div><div class="rc-meta">'+main.code+' · 约 '+main.rate+'% 的人属于这一型</div></div><div class="seal two">'+sealChars+'</div></div>'+
+    '<div class="rc-theme-title">你在爱里的样子</div>'+
+    '<div class="rc-main"><div><span class="rc-kicker">本次最接近的一型</span><div class="rc-name">'+main.name+'</div><div class="rc-meta">'+main.code+' · 约 '+main.rate+'% 的人属于这一型</div></div><div class="seal two">'+sealChars+'</div></div>'+
     '<div class="rc-sub">'+main.sub+'</div>'+
     '<div class="rc-metrics"><div class="metric"><div class="ml">关系内耗指数</div><div class="mv">'+r.total+'<small>/100</small></div></div><div class="metric"><div class="ml">当前阶段</div><div class="mv stage">'+r.stage.name+'</div><div class="ms">'+r.stage.desc+'</div></div></div>'+
     '<div class="ruler"><div class="rr-track"><i style="left:'+posPct+'%"></i></div><div class="rr-labels">'+tlLabels+'</div></div>'+
