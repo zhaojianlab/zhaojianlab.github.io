@@ -136,10 +136,10 @@ function home(){
     '<button class="btn primary" type="button" data-action="start">开始测试 →</button>'+
     '<div class="stats"><div class="stat"><b>'+q+'</b><span>道自评题</span></div><div class="stat"><b>4</b><span>个独立维度</span></div><div class="stat"><b>8</b><span>分钟完成</span></div><div class="stat"><b>0</b><span>注册 / 上传</span></div></div>'+
   '</div>'+
-  '<section><div class="sec-h"><p class="eyebrow">Four dimensions</p><h2>四个维度，各算各的分</h2><p>这四个特质在一般人群里是程度差异，不是「有或没有」。四项分别计分，谁也代表不了谁。</p></div><div class="grid2">'+d+'</div></section>'+
+  '<section><div class="sec-h"><p class="eyebrow">Four dimensions</p><h2>四个维度，各算各的分</h2><p>这四个特质在一般人群里是程度差异，不是「有或没有」。四个维度分别计分，谁也代表不了谁。</p></div><div class="grid2">'+d+'</div></section>'+
   '<section><div class="sec-h"><p class="eyebrow">How it works</p><h2>三步，8 分钟</h2></div><div class="flow">'+
     '<div class="step"><div class="n">01</div><h4>作答</h4><p>第一人称自评陈述，5 级符合度。含 '+rev+' 道反向题校正「一路同意」的偏差。</p></div>'+
-    '<div class="step"><div class="n">02</div><h4>计算</h4><p>'+sc+' 道计分题按四维度独立计分，另有 4 道效度题单独算「美化倾向」。</p></div>'+
+    '<div class="step"><div class="n">02</div><h4>计算</h4><p>'+sc+' 道计分题按四个维度独立计分，另有 4 道效度题单独算「美化倾向」。</p></div>'+
     '<div class="step"><div class="n">03</div><h4>报告</h4><p>四维分数、最接近的一型、6 型接近度，以及这一型在日常里具体是什么样子。</p></div>'+
   '</div></section>'+
   '<section><div class="sec-h"><p class="eyebrow">Sample report</p><h2>测完你会拿到</h2><p>以下为示例数值，仅示意版式。</p></div><div class="sample">'+
@@ -214,7 +214,7 @@ function compute(){
 }
 function finish(){ S.screen='loading'; render(); window.scrollTo(0,0); }
 function loading(){
-  const steps=['正在校正 '+DATA.questions.filter(q=>q.reverse).length+' 道反向题','正在计算 4 个独立维度','正在比对 6 型剖面','正在计算美化倾向','正在整理报告文字'];
+  const steps=['正在校正 '+DATA.questions.filter(q=>q.reverse).length+' 道反向题','正在计算 4 个独立维度','正在比对 6 型结果','正在计算美化倾向','正在整理报告文字'];
   return header()+'<div class="loading"><div class="ring"></div><p class="eyebrow">Calculating</p><ul id="lst">'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>';
 }
 function runLoading(){
