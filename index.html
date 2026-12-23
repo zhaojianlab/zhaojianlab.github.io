@@ -235,6 +235,7 @@ button{font-family:inherit;}
 .rc::before{content:"镜";position:absolute;right:-12px;bottom:-54px;font-size:210px;font-weight:900;color:rgba(255,255,255,.09);line-height:1;pointer-events:none;}
 .rc-top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:#CFC8FF;font-weight:700;position:relative;z-index:1;}
 .rc-main{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:18px;position:relative;z-index:1;}
+.rc-theme-title{font-size:clamp(20px,5.4vw,24px);font-weight:700;color:var(--lime);letter-spacing:.08em;line-height:1.35;margin-bottom:9px;white-space:nowrap;position:relative;z-index:1;}
 .rc-kicker{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ink);background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;}
 .rc-name{font-weight:900;font-size:64px;line-height:1.08;color:#fff;letter-spacing:.02em;margin-top:10px;text-shadow:4px 4px 0 var(--ink);}
 .rc-meta{font-family:var(--mono);font-size:11.5px;color:#D8D3FF;margin-top:8px;font-weight:700;}
@@ -578,6 +579,7 @@ body{background:linear-gradient(165deg,#F2E6E1 0%,#F7EFEA 50%,#EFE3DD 100%);}
 .rc{background:linear-gradient(155deg,#8E2A40 0%,#6A1C2E 52%,#3E1220 100%);border:none;border-radius:28px;padding:24px 20px 22px;box-shadow:0 22px 48px rgba(60,18,30,.26);}
 .rc::before{content:"♥";right:-14px;bottom:-58px;font-size:222px;color:rgba(255,240,228,.07);}
 .rc-top{color:#E2C2C0;font-weight:600;letter-spacing:.1em;}
+.rc-theme-title{color:#F6E3C4;font-weight:700;letter-spacing:.1em;}
 .rc-kicker{background:rgba(255,244,236,.14);color:#F6E3C4;border:1px solid rgba(246,227,196,.45);font-weight:600;letter-spacing:.06em;}
 .rc-name{color:#FFF8F0;font-size:62px;font-weight:900;text-shadow:none;letter-spacing:.03em;margin-top:14px;}
 .rc-meta{color:#E2C2C0;font-weight:500;letter-spacing:.04em;margin-top:10px;}
@@ -2756,9 +2758,8 @@ function renderResult(){
   const html =
   '<div class="rc">'+
     '<div class="rc-top"><span>照见实验室 · 关系镜像</span><span>RELATIONSHIP REPORT</span></div>'+
-    '<div class="rc-main"><div><span class="rc-kicker">本次最接近的一型</span><div class="rc-name">'+main.name+'</div><div class="rc-meta">'+main.code+' · 约 '+main.rate+'% 的人属于这一型</div></div><div class="seal two">'+sealChars+'</div></div>'+
+    '<div class="rc-main"><div><div class="rc-theme-title">你在爱里的样子</div><span class="rc-kicker">本次最接近的一型</span><div class="rc-name">'+main.name+'</div><div class="rc-meta">'+main.code+' · 约 '+main.rate+'% 的人属于这一型</div></div><div class="seal two">'+sealChars+'</div></div>'+
     '<div class="rc-sub">'+main.sub+'</div>'+
-    '<div class="rc-tag">「'+main.tag+'」</div>'+
     '<div class="rc-metrics"><div class="metric"><div class="ml">关系内耗指数</div><div class="mv">'+r.total+'<small>/100</small></div></div><div class="metric"><div class="ml">当前阶段</div><div class="mv stage">'+r.stage.name+'</div><div class="ms">'+r.stage.desc+'</div></div></div>'+
     '<div class="ruler"><div class="rr-track"><i style="left:'+posPct+'%"></i></div><div class="rr-labels">'+tlLabels+'</div></div>'+
     '<div class="rc-btns"><button class="btn" id="btnCopy">复制文字摘要</button><button class="btn line" id="btnRestartHero">重新测一次</button></div>'+
