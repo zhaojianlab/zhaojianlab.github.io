@@ -1477,8 +1477,8 @@ const DATA = {
       "plain": "忍不住核对",
       "en": "SUSPENDED TRUST",
       "desc": "你能不能不靠核对，就相信 TA。",
-      "high": "TA 的说法对不上或刻意走开，你就容易往隐瞒上想。",
-      "low": "TA 给出解释，你通常就愿意相信，不必追着问。",
+      "high": "TA 解释完你还是想查证，TA 手机一亮你会忍不住多看一眼。",
+      "low": "TA 给出解释，你通常就信，不会再去翻细节。",
       "color": "#B5533C",
       "mirror": {
         "high": "你总想先拼出答案，才敢放心。",
@@ -1684,8 +1684,8 @@ const DATA = {
       "sub": "不信 TA，是怕自己最后一个知道",
       "verdict": "你是守夜型：怕被瞒着，才忍不住一直核对。",
       "youAre": [
-        "TA 前后说的细节对不上，你会在心里反复琢磨。",
-        "TA 接电话时走开，你会忍不住猜是谁打来的。",
+        "就算 TA 解释了晚归的原因，你还是会忍不住去验证是不是真的。",
+        "TA 手机亮起来时，你会忍不住瞟一眼是谁发来的。",
         "你会留意 TA 话里的细节，哪怕知道这样会让自己更累。"
       ],
       "keyDims": [
@@ -1706,7 +1706,7 @@ const DATA = {
         60
       ],
       "color": "#5D6470",
-      "essence": "你对关系里的风吹草动特别敏感：一句前后对不上的细节、一次走开的接电话、一些没提前说清的去向，都会让你在心里自动补出一整段故事。你会忍不住去推敲、去留意、去试探，不是因为你喜欢控制，而是因为「不确定」比坏消息更让你难受。",
+      "essence": "你对关系里的风吹草动特别敏感：一句对不上的细节、一次没接的电话、一些没提前说清的去向，都会让你忍不住去查证、去留意、去试探，不是因为你喜欢控制，而是因为「不确定」比坏消息更让你难受。",
       "misread": "别人常以为你多疑、爱查岗，其实你只是太怕自己最后一个知道。",
       "practice": "下次想核对细节时，先问自己一句：「我看到的是事实，还是我补出来的剧情？」把事实说给 TA 听，先不下结论。",
       "quote": "「你刚才到底去哪儿了？」——你问的是行程，想确认的是自己还在不在 TA 心里。",
@@ -2086,7 +2086,7 @@ const DATA = {
       "group": "trust",
       "reverse": false,
       "validity": false,
-      "text": "TA 前后说的细节对不上，我会反复琢磨，越想越觉得有事。"
+      "text": "就算 TA 解释了晚归的原因，我还是会忍不住去验证是不是真的。"
     },
     {
       "id": "q10",
@@ -2094,7 +2094,7 @@ const DATA = {
       "group": "trust",
       "reverse": false,
       "validity": false,
-      "text": "TA 接电话时特意走开，我会忍不住猜是谁打来的。"
+      "text": "TA 手机亮起时，我会忍不住瞟一眼是谁发来的消息。"
     },
     {
       "id": "q11",
@@ -2102,7 +2102,7 @@ const DATA = {
       "group": "trust",
       "reverse": true,
       "validity": false,
-      "text": "TA 解释说记错了，我通常就信了，不会继续追问。"
+      "text": "TA 说在忙，我通常就信了，不会接着猜 TA 是不是在敷衍我。"
     },
     {
       "id": "q12",
@@ -2650,9 +2650,14 @@ function computeResult(){
 
   const userVec = dims.map(d=>dimScores[d.key]);
   const ps = DATA.personas.map(p=>{
-    let sq = 0;
-    for(let i=0;i<dims.length;i++){ const diff = userVec[i] - p.vector[i]; sq += diff*diff; }
-    const dist = Math.sqrt(sq);
+    let sq = 0, wsum = 0;
+    for(let i=0;i<dims.length;i++){
+      const w = (p.keyDims && p.keyDims.includes(dims[i].key)) ? 2.5 : 1;
+      const diff = userVec[i] - p.vector[i];
+      sq += w * diff * diff;
+      wsum += w;
+    }
+    const dist = Math.sqrt(sq / wsum) * Math.sqrt(dims.length);
     const sim = Math.max(0, Math.min(100, Math.round(100 - dist*0.7)));
     return {...p, dist, sim, rate: RATE[p.code] || 0};
   }).sort((a,b)=>a.dist-b.dist);
