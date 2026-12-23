@@ -177,7 +177,7 @@ function quiz(){
    '<div class="progress"><i style="width:'+pct+'%"></i></div>'+
    '<div class="qnum">'+String(q.id).padStart(2,'0')+'</div>'+
    '<div class="qtext">'+esc(q.text)+'</div>'+
-   '<div class="qlens">'+(q.lens?'◈ '+esc(q.lens):'')+'</div>'+
+   '<div class="qlens">'+(q.lens?'◆ '+esc(q.lens):'')+'</div>'+
    '<div class="opts">'+opts+'</div>'+
    (c?'<div class="cheer">'+esc(c[0])+' · '+esc(c[1])+'<br><span style="color:var(--ink2)">'+esc(c[2])+'</span></div>':'')+
    '<div class="qnav"><button class="btn ghost sm" type="button" data-action="prev" '+(S.idx===0?'disabled':'')+'>← 上一题</button>'+
@@ -307,7 +307,16 @@ const PC = {
   bg:"#F4F3EF", card:"#FBFAF6", ink:"#15171A", ink2:"#4C4E53",
   ink3:"#8C8B83", line:"#D7D4CA", line2:"#EAE8E1", accent:"#8A6A3E"
 };
-const F_SANS = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+const F_SANS = '"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif';
+async function ensureQuizFont(){
+  try{
+    if(document.fonts && document.fonts.load){
+      const sample='照见实验室暗黑人格0123456789ABCDEFG';
+      await Promise.all(['400 16px "Noto Sans SC"','600 16px "Noto Sans SC"','700 16px "Noto Sans SC"'].map(f=>document.fonts.load(f,sample)));
+    }
+    if(document.fonts && document.fonts.ready){ await document.fonts.ready; }
+  }catch(e){}
+}
 const F_MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
 const PW = 760, PAD = 56, PRIGHT = PW - PAD, PCW = PW - PAD * 2;
 const pf = (s,w,mono)=> (w||400) + ' ' + s + 'px ' + (mono?F_MONO:F_SANS);
@@ -505,7 +514,6 @@ function paintPoster(ctx,r){
   y=pPara(ctx,"报告于 "+r.date+" 生成，仅保存在本机。类型是对当下作答模式的描述，不是固定人格。",PAD,y,PCW,10.5,18,PC.ink3);
   return pFooter(ctx,y,"DARK PERSONALITY");
 }
-const PC_SERIF = '"Songti SC","Noto Serif SC","SimSun",Georgia,serif';
 function pCardName(r){
   return "照见实验室-" + String(r.sims[0].p.name).replace(/[\\/:*?"<>|\s]/g,"") + "-分享短卡.png";
 }
@@ -521,7 +529,7 @@ function paintCard(ctx,r){
   ctx.strokeStyle='#2A2A36'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(P,64); ctx.lineTo(W-P,64); ctx.stroke();
   const p=r.sims[0].p;
   ctx.font=pf(11,600,true); ctx.fillStyle='#D3B184'; ctx.fillText(p.code+' · 最接近的一型',P,92);
-  ctx.font='600 60px '+PC_SERIF; ctx.fillStyle='#F0EAE3'; ctx.fillText(p.name,P,114);
+  ctx.font=pf(60,600); ctx.fillStyle='#F0EAE3'; ctx.fillText(p.name,P,114);
   let y=pPara(ctx,p.line,P,194,CW,17,28,'#A9A3AD');
   y=Math.max(y+18,252);
   DATA.dims.forEach(d=>{
@@ -554,6 +562,7 @@ async function openCard(btn){
   if(btn){btn.disabled=true;btn.textContent='正在生成短卡…';}
   let ok=false;
   try{
+    await ensureQuizFont();
     const cv=pCardCanvas(r);
     const blob=await pBlob(cv);
     if(!blob) throw new Error('blob');
