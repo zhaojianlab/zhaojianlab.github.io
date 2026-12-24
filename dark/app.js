@@ -221,9 +221,39 @@ function runLoading(){
   const li=document.querySelectorAll('#lst li'); let i=0;
   const t=setInterval(()=>{ if(li[i]) li[i].classList.add('done'); i++; if(i>=li.length){ clearInterval(t); setTimeout(()=>{ S.report=compute(); S.screen='report'; pushHistory({date:S.report.date,scores:S.report.scores,persona:S.report.sims[0].p.id,concentration:S.report.concentration,gilt:S.report.giltScore}); storageRemove(K.draft); render(); window.scrollTo(0,0); },420); } },260);
 }
+function dimLevel(d,s){
+  s=Number(s)||0;
+  const k=s>=62?'high':(s>=38?'mid':'low');
+  return { key:k, label:k==='high'?'偏高':(k==='mid'?'中等':'偏低'), text:(d&&d.levels&&d.levels[k])||'' };
+}
+function dimReadText(d,s){
+  const l=dimLevel(d,s);
+  return l.text ? l.label+'：'+l.text : '';
+}
+function combo(r){
+  const C=DATA.combos||{}, dims=DATA.dims||[];
+  const p=r&&r.sims&&r.sims[0]&&r.sims[0].p;
+  if(!p||!dims.length) return '';
+  const arr=dims.map(d=>({d:d,s:Number(r.scores[d.key])||0})).sort((a,b)=>b.s-a.s);
+  const top=arr[0], low=arr[arr.length-1];
+  const fill=x=>{
+    const s=String(x||'')
+      .replace(/\{persona\}/g,p.name)
+      .replace(/\{line\}/g,p.line)
+      .replace(/\{topName\}/g,top.d.name)
+      .replace(/\{topScore\}/g,top.s)
+      .replace(/\{lowName\}/g,low.d.name)
+      .replace(/\{lowScore\}/g,low.s);
+    return s.indexOf('{lowNote}')>=0 ? s.replace(/\{lowNote\}/g,fill(C.lowNote||'')) : s;
+  };
+  if(top.s<38 && C.lowAll) return fill(C.lowAll);
+  if(low.s>=62 && C.highAll) return fill(C.highAll);
+  if(top.s-low.s<8 && C.flat) return fill(C.flat);
+  return fill(C[top.d.key]||C.flat||'');
+}
 function report(r){
-  const p=r.sims[0].p, dims=DATA.dims;
-  const bars=dims.map(d=>'<div class="barrow"><div class="t"><span>'+esc(d.name)+' · '+esc(d.en.split(' ')[0])+'</span><b>'+r.scores[d.key]+'</b></div><div class="track"><i style="width:'+r.scores[d.key]+'%"></i></div><div class="sub">'+esc(d.short)+'</div></div>').join('');
+  const p=r.sims[0].p, dims=DATA.dims, cb=combo(r);
+  const bars=dims.map(d=>{ const lv=dimLevel(d,r.scores[d.key]); return '<div class="barrow"><div class="t"><span>'+esc(d.name)+' · '+esc(d.en.split(' ')[0])+'</span><b>'+r.scores[d.key]+'</b></div><div class="track"><i style="width:'+r.scores[d.key]+'%"></i></div><div class="sub">'+esc(d.short)+'</div>'+(lv.text?'<div class="read"><span>'+esc(lv.label)+'</span>'+esc(lv.text)+'</div>':'')+'</div>'; }).join('');
   const match=r.sims.map((x,i)=>'<div class="m"><div class="t"><span>'+(i===0?'◆ ':'')+esc(x.p.name)+' <span style="color:var(--ink3)">'+esc(x.p.code)+'</span></span><b>'+x.pct+'%</b></div><div class="track"><i style="width:'+x.pct+'%;'+(i===0?'background:var(--gold)':'')+'"></i></div></div>').join('');
   const gilt=r.giltScore>=70?'<div class="gilt"><b style="color:var(--violet)">美化倾向偏高（'+r.giltScore+'）</b><br>像「我从来没……」「我从不曾……」这类题，你答得都很肯定。这不一定是刻意掩饰，更可能是此刻你更愿意按理想中的自己作答。读报告时可以留一点余量，不必把每个数字都当结论。</div>':'<div class="gilt">美化倾向 '+r.giltScore+' · 作答里没看到明显的美化痕迹。</div>';
   const giltTop=r.giltScore>=70?'<p class="note" style="border-left-color:var(--violet);margin-top:18px"><b style="color:var(--violet)">作答提示：美化倾向偏高（'+r.giltScore+'）</b><br>下面的结果和分数请留一点余量看，不必当成定论。</p>':'';
@@ -237,6 +267,7 @@ function report(r){
      '<div class="phil">'+esc(p.philosophy)+'</div>'+
      '<div style="font-size:11px;color:var(--ink3);letter-spacing:.08em;margin-bottom:10px">几句实在话</div><div class="quotes">'+p.quotes.map(q=>'<p>'+esc(q)+'</p>').join('')+'</div>'+
      '<div style="font-size:11px;color:var(--ink3);letter-spacing:.08em">底色 · '+esc(p.dominant)+'</div></div>'+
+   (cb?'<div class="combo"><h3>你的组合画像</h3><p>'+esc(cb)+'</p></div>':'')+
    '<div class="advice"><h3>给你的三条自省</h3><ol>'+p.advice.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol></div>'+
    '<div class="match" style="margin-top:38px"><h3>与全部 6 型的接近度</h3><p style="font-size:11.5px;color:var(--ink3);margin:-6px 0 16px">百分比是相对接近度，不是概率。</p>'+match+'</div>'+
    gilt+
@@ -323,11 +354,17 @@ const pf = (s,w,mono)=> (w||400) + ' ' + s + 'px ' + (mono?F_MONO:F_SANS);
 
 function pWrap(ctx, text, maxW){
   const out=[]; let line='';
+  const NO_START='，。、；：？！）」』】》”’…—·%,.;:?!)]}';
+  const NO_END='（「『【《“‘([{';
   for(const ch of String(text==null?'':text)){
     if(ch==='\n'){ out.push(line); line=''; continue; }
     const t=line+ch;
-    if(ctx.measureText(t).width>maxW && line){ out.push(line); line=ch; }
-    else line=t;
+    if(ctx.measureText(t).width>maxW && line){
+      if(NO_START.indexOf(ch)>=0){ line=t; continue; }
+      const last=line.charAt(line.length-1);
+      if(NO_END.indexOf(last)>=0 && line.length>1){ out.push(line.slice(0,-1)); line=last+ch; }
+      else { out.push(line); line=ch; }
+    } else line=t;
   }
   if(line) out.push(line);
   return out;
@@ -473,7 +510,7 @@ function pName(r){
   return "照见实验室-" + String(r.sims[0].p.name).replace(/[\\/:*?"<>|\s]/g,"") + "-暗黑人格.png";
 }
 function paintPoster(ctx,r){
-  const p=r.sims[0].p, dims=DATA.dims;
+  const p=r.sims[0].p, dims=DATA.dims, cb=combo(r);
   ctx.textBaseline='top'; ctx.textAlign='left';
   let y=52;
   ctx.font=pf(10,400,true); ctx.fillStyle=PC.ink3;
@@ -491,7 +528,7 @@ function paintPoster(ctx,r){
   y=pPara(ctx,p.line,PAD,y,PCW,15,26,PC.ink)+20;
 
   y+=22; y=pHead(ctx,"01","四维图谱",y);
-  dims.forEach(d=>{ y=pBar(ctx,d.name+" · "+d.en.split(' ')[0],r.scores[d.key],PAD,y,PCW,null,d.short); });
+  dims.forEach(d=>{ const rd=dimReadText(d,r.scores[d.key]); y=pBar(ctx,d.name+" · "+d.en.split(' ')[0],r.scores[d.key],PAD,y,PCW,null,d.short+(rd?"\n"+rd:"")); });
 
   y+=16; y=pHead(ctx,"02","这一型在说什么",y);
   y=pPara(ctx,p.philosophy,PAD,y,PCW,12.5,22,PC.ink2)+18;
@@ -501,10 +538,12 @@ function paintPoster(ctx,r){
   ctx.font=pf(11,400,true); ctx.fillStyle=PC.accent; ctx.fillText("三条自省",PAD,y); y+=24;
   (p.advice||[]).forEach((a,i)=>{ y=pPara(ctx,(i+1)+". "+a,PAD,y,PCW,12.5,21,PC.ink)+8; });
 
-  y+=14; y=pHead(ctx,"03","与全部 6 型的接近度",y);
+  if(cb){ y+=14; y=pHead(ctx,"03","你的组合画像",y); y=pPara(ctx,cb,PAD,y,PCW,12.5,22,PC.ink2)+8; }
+
+  y+=14; y=pHead(ctx,cb?"04":"03","与全部 6 型的接近度",y);
   r.sims.forEach(x=>{ y=pBar(ctx,x.p.name,x.pct,PAD,y,PCW,x.p===p?PC.accent:PC.ink3,null); });
 
-  y+=14; y=pHead(ctx,"04","美化倾向",y);
+  y+=14; y=pHead(ctx,cb?"05":"04","美化倾向",y);
   y=pPara(ctx, r.giltScore>=70
     ? "美化倾向偏高（"+r.giltScore+"）。像「我从来没……」这类题你答得都很肯定，未必是刻意掩饰，更可能是此刻更愿意按理想中的自己作答。读报告时留一点余量，不必把每个数字都当结论。"
     : "美化倾向 "+r.giltScore+" · 作答里没看到明显的美化痕迹。", PAD,y,PCW,12.5,22,PC.ink2)+18;
