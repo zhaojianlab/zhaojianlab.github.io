@@ -259,17 +259,17 @@ function report(r){
   const giltTop=r.giltScore>=70?'<p class="note" style="border-left-color:var(--violet);margin-top:18px"><b style="color:var(--violet)">作答提示：美化倾向偏高（'+r.giltScore+'）</b><br>下面的结果和分数请留一点余量看，不必当成定论。</p>':'';
   return header()+'<div class="report">'+
    '<div class="rhero"><div class="lbl">照见实验室 / ZHAOJIAN LAB · 四维均分</div><div class="big">'+r.concentration+'<small>/100</small></div>'+
-   '<p class="cap">这个数字是四个维度分数的平均值，只用来一眼看个大概。研究上一般不主张把几个维度加成一个「暗黑总分」，真正有信息量的是下面四个维度分别的分数。<br><span style="font-size:11.5px;color:var(--ink3)">0–100 是本测试内部计分，不是人群百分位；下面与各型的百分比是相对接近度，不是概率。</span></p></div>'+
+   '<p class="cap">这个数字是四个维度分数的平均值，只用来一眼看个大概。研究上一般不主张把几个维度加成一个「暗黑总分」，真正有信息量的是下面四个维度分别的分数。<br><span style="font-size:13px;color:var(--ink3)">0–100 是本测试内部计分，不是人群百分位；下面与各型的百分比是相对接近度，不是概率。</span></p></div>'+
    giltTop+
    '<div class="bars"><h3>四维图谱</h3>'+bars+'</div>'+
    '<div class="persona"><div class="code">'+esc(p.code)+' · 最接近的一型</div>'+
      '<h2>'+esc(p.name)+'</h2><div class="line">'+esc(p.line)+'</div>'+
      '<div class="phil">'+esc(p.philosophy)+'</div>'+
-     '<div style="font-size:11px;color:var(--ink3);letter-spacing:.08em;margin-bottom:10px">几句实在话</div><div class="quotes">'+p.quotes.map(q=>'<p>'+esc(q)+'</p>').join('')+'</div>'+
-     '<div style="font-size:11px;color:var(--ink3);letter-spacing:.08em">底色 · '+esc(p.dominant)+'</div></div>'+
+     '<div style="font-size:13px;color:var(--ink3);letter-spacing:.08em;margin-bottom:10px">几句实在话</div><div class="quotes">'+p.quotes.map(q=>'<p>'+esc(q)+'</p>').join('')+'</div>'+
+     '<div style="font-size:13px;color:var(--ink3);letter-spacing:.08em">底色 · '+esc(p.dominant)+'</div></div>'+
    (cb?'<div class="combo"><h3>你的组合画像</h3><p>'+esc(cb)+'</p></div>':'')+
    '<div class="advice"><h3>给你的三条自省</h3><ol>'+p.advice.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol></div>'+
-   '<div class="match" style="margin-top:38px"><h3>与全部 6 型的接近度</h3><p style="font-size:11.5px;color:var(--ink3);margin:-6px 0 16px">百分比是相对接近度，不是概率。</p>'+match+'</div>'+
+   '<div class="match" style="margin-top:38px"><h3>与全部 6 型的接近度</h3><p style="font-size:13px;color:var(--ink3);margin:-6px 0 18px">百分比是相对接近度，不是概率。</p>'+match+'</div>'+
    gilt+
    '<div class="actions"><button type="button" class="btn primary" data-action="open-poster">查看结果长图</button><button type="button" class="btn ghost" data-action="open-card">查看分享短卡</button><button type="button" class="btn ghost" data-action="retake">再测一次</button><button type="button" class="btn ghost" data-action="go-home">返回首页</button><button type="button" class="btn ghost" data-action="show-summary">查看结果摘要</button></div>'+
    '<p class="note" style="margin-top:34px">'+esc(DATA.meta.disclaimer)+'</p>'+
@@ -379,22 +379,28 @@ function pHead(ctx, num, title, y){
   ctx.strokeStyle=PC.ink; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(PAD,y); ctx.lineTo(PRIGHT,y); ctx.stroke();
   ctx.textBaseline='top'; ctx.textAlign='left';
-  ctx.font=pf(10,400,true); ctx.fillStyle=PC.accent; ctx.fillText(num,PAD,y+11);
-  ctx.font=pf(14,600); ctx.fillStyle=PC.ink; ctx.fillText(title,PAD+30,y+7);
-  return y+40;
+  ctx.font=pf(11,400,true); ctx.fillStyle=PC.accent; ctx.fillText(num,PAD,y+13);
+  ctx.font=pf(16,600); ctx.fillStyle=PC.ink; ctx.fillText(title,PAD+32,y+8);
+  return y+46;
 }
-function pBar(ctx, label, val, x, y, w, color, sub){
+function pBar(ctx, label, val, x, y, w, color, sub, quote){
   ctx.textBaseline='top'; ctx.textAlign='left';
-  ctx.font=pf(12.5,600); ctx.fillStyle=PC.ink; ctx.fillText(label,x,y);
-  ctx.textAlign='right'; ctx.font=pf(12,600,true); ctx.fillStyle=PC.accent;
+  ctx.font=pf(15,600); ctx.fillStyle=PC.ink; ctx.fillText(label,x,y);
+  ctx.textAlign='right'; ctx.font=pf(14.5,600,true); ctx.fillStyle=PC.accent;
   ctx.fillText(String(val),x+w,y); ctx.textAlign='left';
-  let ny=y+24;
-  ctx.fillStyle=PC.line2; ctx.fillRect(x,ny,w,8);
+  let ny=y+27;
+  ctx.fillStyle=PC.line2; ctx.fillRect(x,ny,w,10);
   ctx.fillStyle=color||PC.accent;
-  ctx.fillRect(x,ny,w*Math.max(0,Math.min(100,Number(val)||0))/100,8);
-  ny+=18;
-  if(sub){ ny=pPara(ctx,sub,x,ny,w,10.5,17,PC.ink3); }
-  return ny+14;
+  ctx.fillRect(x,ny,w*Math.max(0,Math.min(100,Number(val)||0))/100,10);
+  ny+=24;
+  if(quote){
+    ctx.font=pf(16.5,600);
+    const qh=Math.max(24,pWrap(ctx,quote,w-16).length*26-4);
+    ctx.fillStyle=PC.accent; ctx.fillRect(x,ny+3,4,qh);
+    ny=pPara(ctx,quote,x+16,ny,w-16,16.5,26,PC.ink,600)+8;
+  }
+  if(sub){ ny=pPara(ctx,sub,x,ny,w,12.5,21,PC.ink2); }
+  return ny+18;
 }
 function pLine(ctx,y){ ctx.strokeStyle=PC.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(PAD,y); ctx.lineTo(PRIGHT,y); ctx.stroke(); }
 function pFooter(ctx,y,subtitle){
@@ -512,45 +518,45 @@ function pName(r){
 function paintPoster(ctx,r){
   const p=r.sims[0].p, dims=DATA.dims, cb=combo(r);
   ctx.textBaseline='top'; ctx.textAlign='left';
-  let y=52;
-  ctx.font=pf(10,400,true); ctx.fillStyle=PC.ink3;
+  let y=54;
+  ctx.font=pf(11,400,true); ctx.fillStyle=PC.ink3;
   ctx.fillText("照见实验室 / ZHAOJIAN LAB",PAD,y);
   ctx.textAlign='right'; ctx.fillText("DARK PERSONALITY · REPORT",PRIGHT,y); ctx.textAlign='left';
-  pLine(ctx,y+22); y+=48;
-  ctx.font=pf(9.5,400,true); ctx.fillStyle=PC.accent;
+  pLine(ctx,y+24); y+=52;
+  ctx.font=pf(11,400,true); ctx.fillStyle=PC.accent;
   ctx.fillText("RESULT  ·  "+r.date+"  ·  36 题  ·  4 维  ·  6 型",PAD,y);
-  y+=28;
-  y=pPara(ctx,p.name,PAD,y,PCW,40,50,PC.ink,600);
-  ctx.font=pf(12,400,true); ctx.fillStyle=PC.accent;
-  ctx.fillText(p.code+"  ·  最接近的一型",PAD,y+2); y+=34;
-  y=pPara(ctx,"四维均分 "+r.concentration+" / 100（本测试内部计分，非人群百分位）。这个数字只是四个维度分数的平均，真正有信息量的是下面四个维度分别的分数。",PAD,y,PCW,13,22,PC.ink2)+14;
-  if(r.giltScore>=70){ y=pPara(ctx,"作答提示：美化倾向偏高（"+r.giltScore+"），结果请留一点余量看。",PAD,y,PCW,11.5,19,PC.accent)+12; }
-  y=pPara(ctx,p.line,PAD,y,PCW,15,26,PC.ink)+20;
+  y+=30;
+  y=pPara(ctx,p.name,PAD,y,PCW,44,56,PC.ink,600);
+  ctx.font=pf(14,400,true); ctx.fillStyle=PC.accent;
+  ctx.fillText(p.code+"  ·  最接近的一型",PAD,y+2); y+=40;
+  y=pPara(ctx,"四维均分 "+r.concentration+" / 100（本测试内部计分，非人群百分位）。这个数字只是四个维度分数的平均，真正有信息量的是下面四个维度分别的分数。",PAD,y,PCW,15,26,PC.ink2)+16;
+  if(r.giltScore>=70){ y=pPara(ctx,"作答提示：美化倾向偏高（"+r.giltScore+"），结果请留一点余量看。",PAD,y,PCW,13.5,21,PC.accent)+14; }
+  y=pPara(ctx,p.line,PAD,y,PCW,18,30,PC.ink)+22;
 
-  y+=22; y=pHead(ctx,"01","四维图谱",y);
-  dims.forEach(d=>{ const rd=dimReadText(d,r.scores[d.key]); y=pBar(ctx,d.name+" · "+d.en.split(' ')[0],r.scores[d.key],PAD,y,PCW,null,d.short+(rd?"\n"+rd:"")); });
+  y+=24; y=pHead(ctx,"01","四维图谱",y);
+  dims.forEach(d=>{ const rd=dimReadText(d,r.scores[d.key]); y=pBar(ctx,d.name+" · "+d.en.split(' ')[0],r.scores[d.key],PAD,y,PCW,null,rd,d.short); });
 
-  y+=16; y=pHead(ctx,"02","这一型在说什么",y);
-  y=pPara(ctx,p.philosophy,PAD,y,PCW,12.5,22,PC.ink2)+18;
-  ctx.font=pf(11,400,true); ctx.fillStyle=PC.accent; ctx.fillText("几句实在话",PAD,y); y+=24;
-  (p.quotes||[]).forEach(q=>{ y=pPara(ctx,"— "+q,PAD,y,PCW,12.5,21,PC.ink)+8; });
-  y+=14;
-  ctx.font=pf(11,400,true); ctx.fillStyle=PC.accent; ctx.fillText("三条自省",PAD,y); y+=24;
-  (p.advice||[]).forEach((a,i)=>{ y=pPara(ctx,(i+1)+". "+a,PAD,y,PCW,12.5,21,PC.ink)+8; });
+  y+=18; y=pHead(ctx,"02","这一型在说什么",y);
+  y=pPara(ctx,p.philosophy,PAD,y,PCW,14.5,26,PC.ink2)+22;
+  ctx.font=pf(13,400,true); ctx.fillStyle=PC.accent; ctx.fillText("几句实在话",PAD,y); y+=28;
+  (p.quotes||[]).forEach(q=>{ y=pPara(ctx,"— "+q,PAD,y,PCW,14.5,25,PC.ink)+10; });
+  y+=16;
+  ctx.font=pf(13,400,true); ctx.fillStyle=PC.accent; ctx.fillText("三条自省",PAD,y); y+=28;
+  (p.advice||[]).forEach((a,i)=>{ y=pPara(ctx,(i+1)+". "+a,PAD,y,PCW,14.5,25,PC.ink)+10; });
 
-  if(cb){ y+=14; y=pHead(ctx,"03","你的组合画像",y); y=pPara(ctx,cb,PAD,y,PCW,12.5,22,PC.ink2)+8; }
+  if(cb){ y+=16; y=pHead(ctx,"03","你的组合画像",y); y=pPara(ctx,cb,PAD,y,PCW,15,26,PC.ink2)+10; }
 
-  y+=14; y=pHead(ctx,cb?"04":"03","与全部 6 型的接近度",y);
+  y+=16; y=pHead(ctx,cb?"04":"03","与全部 6 型的接近度",y);
   r.sims.forEach(x=>{ y=pBar(ctx,x.p.name,x.pct,PAD,y,PCW,x.p===p?PC.accent:PC.ink3,null); });
 
-  y+=14; y=pHead(ctx,cb?"05":"04","美化倾向",y);
+  y+=16; y=pHead(ctx,cb?"05":"04","美化倾向",y);
   y=pPara(ctx, r.giltScore>=70
     ? "美化倾向偏高（"+r.giltScore+"）。像「我从来没……」这类题你答得都很肯定，未必是刻意掩饰，更可能是此刻更愿意按理想中的自己作答。读报告时留一点余量，不必把每个数字都当结论。"
-    : "美化倾向 "+r.giltScore+" · 作答里没看到明显的美化痕迹。", PAD,y,PCW,12.5,22,PC.ink2)+18;
+    : "美化倾向 "+r.giltScore+" · 作答里没看到明显的美化痕迹。", PAD,y,PCW,14.5,26,PC.ink2)+20;
 
-  ctx.font=pf(10.5,400); ctx.fillStyle=PC.ink3;
-  y=pPara(ctx,DATA.meta.disclaimer,PAD,y,PCW,10.5,18,PC.ink3)+14;
-  y=pPara(ctx,"报告于 "+r.date+" 生成，仅保存在本机。类型是对当下作答模式的描述，不是固定人格。",PAD,y,PCW,10.5,18,PC.ink3);
+  ctx.font=pf(12,400); ctx.fillStyle=PC.ink3;
+  y=pPara(ctx,DATA.meta.disclaimer,PAD,y,PCW,12,21,PC.ink3)+16;
+  y=pPara(ctx,"报告于 "+r.date+" 生成，仅保存在本机。类型是对当下作答模式的描述，不是固定人格。",PAD,y,PCW,12,21,PC.ink3);
   return pFooter(ctx,y,"DARK PERSONALITY");
 }
 function pCardName(r){
