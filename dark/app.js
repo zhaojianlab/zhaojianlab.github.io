@@ -631,12 +631,23 @@ async function applyWindowInsets(){
     const miniTool = await getMiniToolForClient(9490, ['getWindowInfo']);
     if (!miniTool) return;
     const info = await miniTool.getWindowInfo();
+    const safe = (info && info.safeArea) || {};
+    const safeTop = (typeof safe.top === 'number' && safe.top > 0) ? safe.top : 0;
     const menu = (info && info.menuButtons) || {};
     function visible(r){ return !!(r && r.width > 0 && r.height > 0); }
-    const rects = visible(menu.capsule) ? [menu.capsule] : [menu.back, menu.me, menu.share].filter(visible);
-    let top = (info && info.safeArea && typeof info.safeArea.top === 'number') ? info.safeArea.top : 0;
-    rects.forEach(function(r){ if (r && r.bottom > top) top = r.bottom; });
-    document.documentElement.style.setProperty('--content-top', (top + 8) + 'px');
+    const capsule = visible(menu.capsule) ? menu.capsule : null;
+    let pad = safeTop;
+    if (capsule) {
+      // 胶囊在右上角：页头与状态栏同高起排，品牌在左，右侧为胶囊留出空间
+      if (typeof capsule.left === 'number' && typeof info.windowWidth === 'number' && info.windowWidth > capsule.left) {
+        document.documentElement.style.setProperty('--capsule-right', Math.ceil(info.windowWidth - capsule.left + 8) + 'px');
+      }
+    } else {
+      // 旧容器的独立按钮可能占左右两侧：页头内容整体下移到按钮下方
+      [menu.back, menu.me, menu.share].filter(visible).forEach(function(r){ if (r.bottom > pad) pad = r.bottom; });
+      if (pad > safeTop) pad += 8;
+    }
+    document.documentElement.style.setProperty('--safe-top', Math.round(pad) + 'px');
   } catch (e) {}
 }
 

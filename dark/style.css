@@ -12,8 +12,8 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 50% -10%,rgba(147,110,150,.10),transparent 70%),radial-gradient(ellipse 55% 40% at 100% 100%,rgba(192,72,95,.055),transparent 70%);z-index:0}
 #app{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 22px 100px}
-header{position:sticky;top:0;z-index:8;background:rgba(10,10,13,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 -22px 0;padding:0 22px}
-.hd{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{position:sticky;top:0;z-index:8;background:rgba(10,10,13,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 -22px 0;padding:0 22px}
+.hd{height:60px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:var(--capsule-right,0px)}
 .logo{font-family:var(--sans);font-size:17px;font-weight:600;letter-spacing:.06em;color:var(--ink);display:flex;align-items:center;gap:9px}
 .logo i{width:7px;height:7px;background:var(--red);border-radius:50%;display:inline-block;box-shadow:0 0 12px rgba(192,72,95,.7)}
 .brandbar{display:flex;align-items:center;gap:10px}
@@ -265,8 +265,9 @@ body::before{top:0;right:0;bottom:0;left:0}
 .rhero .big{font-size:88px;font-size:clamp(72px,18vw,120px)}
 .grid2{grid-gap:14px}
 .flow{grid-gap:14px}
-#app{padding-top:var(--content-top,0px);padding-bottom:100px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-header{top:var(--content-top,0px)}
+#app{padding-bottom:100px;padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+header{top:0;padding-top:var(--safe-top,0px);padding-top:var(--safe-top,env(safe-area-inset-top,0px))}
+.hd{padding-right:var(--capsule-right,0px)}
 /* Flex gap baseline: margins are the default; JS-measured .supports-flex-gap removes them. */
 .hd > * + *{margin-left:12px}
 .brandbar > * + *{margin-left:10px}
