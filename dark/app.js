@@ -13,7 +13,7 @@ function readBuildVersion(launchOptions){
   const miniToolEnv = launchOptions && launchOptions.miniToolEnv;
   const value = miniToolEnv && miniToolEnv.buildVersion;
   if (typeof value !== 'number' && typeof value !== 'string') return null;
-  if (!/^[1-9]\d{3,}$/.test(String(value))) return null;
+  if (!/^[1-9]\d{6,}$/.test(String(value))) return null;
   const version = Number(value);
   return Number.isSafeInteger(version) ? version : null;
 }
@@ -30,9 +30,12 @@ async function resolveBuildVersion(){
     return BUILD_VERSION;
   } catch (error) { return null; }
 }
+function getClientVersion(buildVersion){
+  return Number.isSafeInteger(buildVersion) && buildVersion > 0 ? Math.floor(buildVersion / 1000) : null;
+}
 function isClientVersionAtLeast(buildVersion, minimumClientVersion){
-  if (!Number.isSafeInteger(buildVersion) || buildVersion <= 0) return false;
-  return buildVersion >= minimumClientVersion;
+  const clientVersion = getClientVersion(buildVersion);
+  return clientVersion !== null && clientVersion >= minimumClientVersion;
 }
 async function getMiniToolForClient(minimumClientVersion, methodNames){
   const buildVersion = await resolveBuildVersion();
