@@ -194,6 +194,8 @@ section{padding:52px 0;border-bottom:1px solid var(--line)}
 .pbtns .pbtn:disabled{opacity:.5;cursor:not-allowed}
 .pstat{font-size:11.5px;line-height:1.6;color:#B4432A;min-height:0;margin:0}
 .ptxt{width:100%;min-height:180px;resize:vertical;background:#fff;border:1px solid #D7D4CA;padding:12px 14px;font-size:13px;line-height:1.85;color:#15171A;outline:none;box-sizing:border-box}
+.psum-modal{max-width:440px}
+.psum{white-space:pre-wrap;word-break:break-word;background:#fff;border:1px solid #D7D4CA;border-radius:10px;padding:16px 16px 18px;font-size:14px;line-height:1.9;color:#15171A;max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;box-sizing:border-box}
 /* /POSTER_CSS_V1 */
 /* GATE_CSS_DARK_V1 · 云兑换落地页（深色，与恋爱人格同结构，类名 d- 前缀隔离主站样式） */
 .d-page{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden}

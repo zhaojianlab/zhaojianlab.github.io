@@ -290,13 +290,14 @@ function copyResult(){
 }
 function showSummaryModal(text){
   closePoster(); closeModal();
-  $('#modal').innerHTML = '<div class="mask"><div class="modal"><button type="button" class="x" data-action="close-modal" aria-label="关闭">×</button>'
-    + '<h2>结果摘要</h2><p class="desc">长按下方文字可全选复制，或直接截图保存。</p>'
-    + '<textarea class="ptxt" id="summaryText" readonly></textarea>'
-    + '<div class="pbtns" style="margin-top:12px"><button type="button" class="btn ghost" data-action="close-modal">关闭</button></div>'
+  const hint = window.xhs ? '完整结果摘要如下，可直接截图保存。' : '完整结果摘要如下，可选择文字复制或截图保存。';
+  $('#modal').innerHTML = '<div class="mask"><div class="modal psum-modal"><button type="button" class="x" data-action="close-modal" aria-label="关闭">×</button>'
+    + '<h2>结果摘要</h2><p class="desc">' + hint + '</p>'
+    + '<div class="psum" id="summaryText" tabindex="0"></div>'
+    + '<div class="pbtns" style="margin-top:14px"><button type="button" class="btn ghost" data-action="close-modal" style="flex:1">关闭</button></div>'
     + '</div></div>';
-  const ta = document.getElementById('summaryText');
-  if (ta) ta.value = text;
+  const box = document.getElementById('summaryText');
+  if (box) box.textContent = text;
 }
 
 /* ============ 弹窗 ============ */
@@ -442,8 +443,8 @@ function showPoster(p, isCard){
   const saveLabel = window.xhs ? '保存到相册' : '保存图片';
   const shareLabel = window.xhs ? '分享小工具' : '分享给朋友';
   const guide = isCard
-    ? '3:4 分享短卡，适合发笔记封面；点「' + saveLabel + '」保存，或长按图片保存。'
-    : '长图较长，可上下滑动查看；点「' + saveLabel + '」保存，或长按图片保存。';
+    ? (window.xhs ? '3:4 分享短卡，点「保存到相册」保存，或点「分享小工具」。' : '3:4 分享短卡，适合发笔记封面；点「保存图片」保存。')
+    : (window.xhs ? '长图较长，可上下滑动查看；点「保存到相册」保存。' : '长图较长，可上下滑动查看；点「保存图片」保存。');
   const mask = document.createElement('div'); mask.className = 'pmask'; mask.id = 'pmask';
   mask.innerHTML = '<div class="pbox" role="dialog" aria-modal="true" aria-label="' + label + '">'
     + '<div class="pscroll" style="' + (isCard ? 'background:#0E0E12;padding:12px;' : '') + '"><img src="' + p.url + '" alt="' + label + '" style="' + (isCard ? 'width:100%;max-width:354px;margin:0 auto;height:auto;display:block;' : '') + '"></div>'
@@ -458,8 +459,10 @@ function showPoster(p, isCard){
 async function savePoster(){
   const stat = document.getElementById('pstat');
   if (!POSTER || !POSTER.canvas) { if (stat) stat.textContent = '结果图尚未准备好，请重新打开。'; return; }
-  const miniTool = await getMiniToolForClient(9420, ['saveImageToPhotosAlbum']);
-  if (!miniTool) { try { const a = document.createElement('a'); a.href = POSTER.url; a.download = POSTER.name || '照见实验室-结果.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); if (stat) stat.textContent = '已开始下载；如未自动保存，请长按图片保存。'; } catch (e) { if (stat) stat.textContent = '请长按上方图片保存。'; } return; }
+  const newMini = await getMiniToolForClient(9560, ['saveMediaToPhotosAlbum', 'writeTempFile']);
+  const oldMini = newMini ? null : await getMiniToolForClient(9420, ['saveImageToPhotosAlbum']);
+  const miniTool = newMini || oldMini;
+  if (!miniTool) { try { const a = document.createElement('a'); a.href = POSTER.url; a.download = POSTER.name || '照见实验室-结果.png'; document.body.appendChild(a); a.click(); document.body.removeChild(a); if (stat) stat.textContent = '已开始下载；如未自动保存，请检查浏览器权限后重试。'; } catch (e) { if (stat) stat.textContent = '保存失败，请检查浏览器权限后重试。'; } return; }
   const btn = document.getElementById('psave');
   if (btn) { btn.disabled = true; btn.textContent = '正在保存…'; }
   if (stat) stat.textContent = '';
@@ -469,10 +472,28 @@ async function savePoster(){
     if (typeof miniTool.writeTempFile === 'function') {
       try { const temp = await miniTool.writeTempFile({ data:dataUrl }); if (temp && temp.filePath) filePath = temp.filePath; } catch (e) {}
     }
-    await miniTool.saveImageToPhotosAlbum({ filePath:filePath });
+    if (newMini) {
+      const res = await newMini.saveMediaToPhotosAlbum({ items:[{ type:'image', filePath:filePath }] });
+      const one = res && res.results && res.results[0];
+      if (one && one.errCode !== 0) {
+        const itemErr = new Error(one.errMsg || 'saveMediaToPhotosAlbum:fail');
+        itemErr.errCode = one.errCode; itemErr.errMsg = one.errMsg || '';
+        throw itemErr;
+      }
+    } else {
+      await oldMini.saveImageToPhotosAlbum({ filePath:filePath });
+    }
     if (stat) stat.textContent = '已保存到相册。';
   } catch (err) {
-    if (stat) stat.textContent = '保存失败，请长按上方图片保存，或检查相册权限。';
+    const raw = String((err && (err.errMsg || err.message)) || '');
+    const code = err && err.errCode;
+    if (raw.indexOf('未向平台申请') >= 0 || raw.indexOf('申请此能力') >= 0 || code === 10003) {
+      if (stat) stat.textContent = '保存失败：当前小工具还没开通相册权限，请在发布配置中勾选「保存图片到相册」并提交更新后再试。';
+    } else if (code === 20001) {
+      if (stat) stat.textContent = '保存失败：你还没有允许访问相册，请在系统设置中开启相册权限后重试。';
+    } else {
+      if (stat) stat.textContent = '保存失败，请检查相册权限后重试。';
+    }
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = window.xhs ? '保存到相册' : '保存图片'; }
   }
@@ -699,9 +720,3 @@ document.addEventListener('keydown', function(e){
   if (S.answers && Object.keys(S.answers).length) S.screen = 'test';
   render();
 })();
-
-/* 基础防盗：仅阻挡顺手转发，不声称能防住技术手段 */
-function isEditableTarget(e){ return !!(e.target && e.target.closest && e.target.closest('input,textarea')); }
-document.addEventListener('contextmenu', function(e){ if (!isEditableTarget(e)) e.preventDefault(); });
-document.addEventListener('copy', function(e){ if (!isEditableTarget(e)) e.preventDefault(); });
-document.addEventListener('selectstart', function(e){ if (!isEditableTarget(e)) e.preventDefault(); });
