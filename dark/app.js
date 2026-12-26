@@ -274,30 +274,51 @@ function report(r){
    '<div class="advice"><h3>给你的三条自省</h3><ol>'+p.advice.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol></div>'+
    '<div class="match" style="margin-top:38px"><h3>与全部 6 型的接近度</h3><p style="font-size:13px;color:var(--ink3);margin:-6px 0 18px">百分比是相对接近度，不是概率。</p>'+match+'</div>'+
    gilt+
-   '<div class="actions"><button type="button" class="btn primary" data-action="open-poster">查看结果长图</button><button type="button" class="btn ghost" data-action="open-card">查看分享短卡</button><button type="button" class="btn ghost" data-action="retake">再测一次</button><button type="button" class="btn ghost" data-action="go-home">返回首页</button><button type="button" class="btn ghost" data-action="show-summary">查看结果摘要</button></div>'+
+   '<div class="actions"><button type="button" class="btn primary" data-action="open-poster">查看结果长图</button><button type="button" class="btn ghost" data-action="open-card">查看分享短卡</button><button type="button" class="btn ghost" data-action="show-summary">复制摘要</button><button type="button" class="btn ghost" data-action="retake">再测一次</button><button type="button" class="btn ghost" data-action="go-home">返回首页</button></div>'+
    '<p class="note" style="margin-top:34px">'+esc(DATA.meta.disclaimer)+'</p>'+
    '<p class="note">报告于 '+esc(r.date)+' 生成，仅保存在本机。类型是对当下作答模式的描述，不是固定人格；同一个人在不同阶段，可能落在不同类型。</p>'+
   '</div>';
 }
 function retake(){ S.answers={}; S.idx=0; S.report=null; storageRemove(K.draft); S.screen='test'; render(); window.scrollTo(0,0); }
+function showSummaryModal(text){
+  closePoster(); closeModal();
+  $('#modal').innerHTML = '<div class="mask"><div class="modal psum-modal"><button type="button" class="x" data-action="close-modal" aria-label="关闭">×</button>'
+    + '<h2>复制摘要</h2><p class="desc">浏览器未允许自动复制，请长按或拖动选中下方文字后手动复制。</p>'
+    + '<div class="psum" id="summaryText" tabindex="0"></div>'
+    + '<div class="pbtns" style="margin-top:14px"><button type="button" class="btn ghost" data-action="close-modal" style="flex:1">关闭</button></div>'
+    + '</div></div>';
+  const box = document.getElementById('summaryText');
+  if (box) box.textContent = text;
+}
+window.__copySummary = function(txt){
+  function fallback(){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly',''); ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      if (ta.setSelectionRange) { try { ta.setSelectionRange(0, txt.length); } catch (e) {} }
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) { toast('摘要已复制'); return true; }
+    }catch(e){}
+    return false;
+  }
+  function manual(){ showSummaryModal(txt); }
+  try{
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(function(){ toast('摘要已复制'); }, function(){ if (!fallback()) manual(); });
+      return;
+    }
+  }catch(e){}
+  if (!fallback()) manual();
+};
 function copyResult(){
   const r = S.report; if (!r) return;
   const p = r.sims[0].p;
   const txt = '测测你的暗黑人格 · ' + p.name + ' (' + p.code + ')\n四维均分 ' + r.concentration + '/100（本测试内部计分，非人群百分位）\n'
     + DATA.dims.map(d => d.name + ' ' + r.scores[d.key]).join(' · ') + '\n' + p.line
     + (r.giltScore >= 70 ? '\n作答提示：美化倾向偏高（' + r.giltScore + '），结果请留一点余量看。' : '');
-  showSummaryModal(txt);
-}
-function showSummaryModal(text){
-  closePoster(); closeModal();
-  const hint = window.xhs ? '完整结果摘要如下，可直接截图保存。' : '完整结果摘要如下，可选择文字复制或截图保存。';
-  $('#modal').innerHTML = '<div class="mask"><div class="modal psum-modal"><button type="button" class="x" data-action="close-modal" aria-label="关闭">×</button>'
-    + '<h2>结果摘要</h2><p class="desc">' + hint + '</p>'
-    + '<div class="psum" id="summaryText" tabindex="0"></div>'
-    + '<div class="pbtns" style="margin-top:14px"><button type="button" class="btn ghost" data-action="close-modal" style="flex:1">关闭</button></div>'
-    + '</div></div>';
-  const box = document.getElementById('summaryText');
-  if (box) box.textContent = text;
+  if (typeof window.__copySummary === 'function') { window.__copySummary(txt); }
 }
 
 /* ============ 弹窗 ============ */
